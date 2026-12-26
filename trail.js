@@ -280,6 +280,9 @@ function makeTrail(pip, sky, canvas) {
     arms[1].rotation.set(1.56,0,-.73);
     return close;
   }
+  // The rear camera only needs scenery already passed. Instances are
+  // filled from back to front and rebuilt from scratch on every frame.
+  const rearCounts = new Map();
   function drawMirror(run){
     if(!port || port[2]<1 || port[3]<1)return;
     const x=run.x*lane;
@@ -291,6 +294,7 @@ function makeTrail(pip, sky, canvas) {
     scene.background=rearSky;
     santa.visible=true;
     sled.visible=sledShadow.visible=false;
+    for(const [mesh,count] of rearCounts)mesh.count=count;
     try {renderer.render(scene,rear)}
     finally{
       sled.visible=sledShadow.visible=true;
@@ -535,13 +539,30 @@ function makeTrail(pip, sky, canvas) {
   const sparks=model((box,ball,put)=>put(new T.ExtrudeGeometry(starShape,{depth:.08,bevelEnabled:false}),0xffcf27,0,0,0));
   batch('sparks',300,sparks,bright);
 
+  const batchList=Object.values(batches);
   let width,height,day,camScale,camX=0,ratio,fx=[],introScale=1;
+  let resolution=1,slowFrames=0,fastFrames=0;
+  function sizeBuffer(){
+    const dpr=resolution*Math.min(1.65,devicePixelRatio,Math.sqrt(2350000/(width*height)));
+    renderer.setSize(Math.round(width*dpr),Math.round(height*dpr),false);
+    measureMirror();
+  }
+  // Leave text and controls at native resolution. Ignore isolated stalls
+  // and allow a longer recovery window so the picture stays steady.
+  function adaptResolution(dt){
+    if(!dt)return;
+    slowFrames=dt>.037?slowFrames+1:Math.max(0,slowFrames-2);
+    fastFrames=dt<.020?fastFrames+1:Math.max(0,fastFrames-4);
+    if(slowFrames>=24 && resolution>.65)resolution=Math.max(.65,resolution-.2);
+    else if(fastFrames>=420 && resolution<1)resolution=Math.min(1,resolution+.2);
+    else return;
+    slowFrames=fastFrames=0;
+    sizeBuffer();
+  }
   function resize(w,h,light){
     width=w;height=h;day=light;
-    const dpr=Math.min(1.65,devicePixelRatio,Math.sqrt(2350000/(w*h)));
-    renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);
     canvas.style.transform='none';
-    measureMirror();
+    sizeBuffer();
     canvas.style.width='100%';canvas.style.height='100%';
     ratio=w/h;
     cam.aspect=ratio;
@@ -614,7 +635,8 @@ function makeTrail(pip, sky, canvas) {
   }
 
   function draw(run,dt,reduced){
-    for(const mesh of Object.values(batches))mesh.count=0;
+    adaptResolution(dt);
+    for(const mesh of batchList)mesh.count=0;
     const d=run.distance, t=run.time, rush=run.rush>0;
     const flight=run.flight;
     const close=chase(run,dt,reduced);
@@ -631,6 +653,7 @@ function makeTrail(pip, sky, canvas) {
     drawBridge(way,d,bend);
     // Rows wrap behind the camera. Every obstacle uses the same bend as its lane.
     for(let j=-3;j<22;j++){
+      if(j===1 && !close)for(const mesh of batchList)rearCounts.set(mesh,mesh.count);
       const k=Math.floor(d/4)+j,z=k*4-d,b=bend(z);
       const zone=Math.floor(Math.max(0,k*4)/240)%3;
       if(k%4===0 && zone && z> -4 && (!way || k*4>way.end+5))place(zone===1?'iceArch':'garland',b,0,-z);
@@ -742,7 +765,7 @@ function makeTrail(pip, sky, canvas) {
       }
       fx=fx.filter(p=>p.life>0);
     }
-    for(const mesh of Object.values(batches))mesh.instanceMatrix.needsUpdate=true;
+    for(const mesh of batchList)mesh.instanceMatrix.needsUpdate=true;
 
     const follow=ratio<.8?.64:.28;
     camX+=(riderX*follow-camX)*(1-Math.exp(-dt*9));
