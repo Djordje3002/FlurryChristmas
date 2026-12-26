@@ -1,10 +1,23 @@
 <h1 align="center">Flurry Christmas</h1>
 
-<p align="center">Guide Pip through a snowy village and turn the scene into a Christmas card you can share.</p>
+<p align="center">Take Pip sledding in Starfall Run, then send a snowy Christmas card to a friend.</p>
 
 <p align="center"><a href="https://djordje3002.github.io/FlurryChristmas/"><strong>Meet Pip ↗</strong></a> &nbsp; · &nbsp; Three.js · Canvas · Character animation</p>
 
 [![Pip’s controls. Move to guide the snowman, tap to jump, then choose Make a card to share a greeting.](docs/pip-controls.svg)](https://djordje3002.github.io/FlurryChristmas/)
+
+## Play Starfall Run
+
+Choose **Start game** to send Pip down the mountain in his current outfit. Follow the stars to find the open lane. Jump over logs, duck under candy-striped gates and steer around stacks of gifts. Every 15 stars gives Pip five seconds of **Star rush** to break through obstacles.
+
+| Action | Keyboard | Touch | Mouse |
+| --- | --- | --- | --- |
+| Steer | ← / → or A / D | Swipe sideways | Move across the track |
+| Jump | ↑, W or Space | Tap or swipe up | Click |
+| Duck | ↓ or S | Swipe down | Right-click |
+| Pause | Esc or P | Pause button | Pause button |
+
+The sled speeds up as you go. You have three hearts, and your longest distance stays in your browser. Pause to return to the card, or choose **Play again** at the end. The sled game requires WebGL 2.
 
 ## Watch the scarf
 
@@ -37,6 +50,9 @@ Open `index.html` directly in a modern browser, or serve this folder with `pytho
 - **pip.js** builds the snowman from procedural Three.js meshes. It also draws the knit textures and animates the joints.
 - **village.js** paints the distant mountains, snowy trees, cabins and lights onto a canvas using a seeded random generator.
 - **flurry.js** handles pointer tracking, particle effects, sound and card links.
+- **run.js** simulates the course, jumps, collisions and power-ups. Run `node tests/run.cjs` to check generated routes at increasing speeds.
+- **trail.js** builds the sled and renders the curved 3D course with instanced scenery.
+- **game.js** and **run.css** handle the game controls, HUD, pause menu and personal best.
 - **index.html** contains the controls, layout and hand-drawn greeting.
 
 The scene respects reduced motion settings. Sound starts muted. Browsers without WebGL use a lightweight snowman fallback.

@@ -116,9 +116,11 @@ function outfit(main,trim){
  for(let m of [wool,knit,mitt,endMat])m.color.set(main);
  secondary.color.set(trim);white.color.set(trim)}
 return {
+ renderer,root,
+ restore(){scene.add(root);root.position.set(0,0,0);root.scale.setScalar(1);root.rotation.set(0,0,0)},
  resize(n){let q=Math.min(1250,Math.round(n*Math.min(2,devicePixelRatio)));renderer.setSize(q,q,false)},
  outfit,
- draw(time,dx,dy,lean,stride,hop,twist,day,gazeX=dx,gazeY=dy){
+ draw(time,dx,dy,lean,stride,hop,twist,day,gazeX=dx,gazeY=dy,riding=false){
  key.intensity=day?2.26:2.08;rim.intensity=day?2:3.17;
  let blink=time%4.09,closed=blink<.15?Math.sin(pi*blink/.15):0;
  let bounce=Math.sin(time*2.6),waddle=Math.sin(time*14.8)*stride;
@@ -135,8 +137,7 @@ return {
  eyes[i].rotation.y=s*.33+gazeX*.1;
  arms[i].rotation.z=s*(.02+.14*Math.sin(time*2.7+i)+hop*.65)+waddle*.54;
  arms[i].rotation.y=-s*.11+.28*waddle}
- renderer.render(scene,camera)
+ if(!riding)renderer.render(scene,camera)
  }
 }
 }
-

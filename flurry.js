@@ -5,7 +5,7 @@ const ground=$('ground'),spark=$('spark'),stage=$('scenery');
 const floor=ground.getContext('2d'),sky=spark.getContext('2d');
 const motion=matchMedia('(prefers-reduced-motion:reduce)'),coarse=matchMedia('(pointer:coarse)');
 const colors=[['#e71331','#fff1d3'],['#008266','#ffdf94'],['#6d48bd','#ffbcd5'],['#1b62c7','#dcfff9'],['#b10848','#ffdf83']];
-let pip;
+let pip,game;
 try{pip=buildPip(canvas)}catch(error){console.warn('Using the lightweight snowman',error);canvas.hidden=true;$('fallback').style.display='block'}
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),rnd=(n,m)=>n+Math.random()*(m-n);
 let w,h,small,size,home,base,now=0,last=0,still=99,buttonOver=false;
@@ -33,7 +33,8 @@ function fit(){
  $('fallback').style.fontSize=size*.7+'px';$('fallback').style.width=size+'px';
  flakes=Array.from({length:clamp(Math.round(w*h/6200),62,270)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.pow(Math.random(),2)*2.2+.64,seed:rnd(0,6)}));
  starPositions=Array.from({length:18},()=>[rnd(0,w),rnd(0,h*.62),rnd(1.4,4),rnd(0,9)]);
- feet=[];sparks=[];updateTime();force=true
+ feet=[];sparks=[];updateTime();force=true;
+ if(game?.active)game.resize()
 }
 function drawStar(cx,cy,r,color){
  sky.fillStyle=color;sky.beginPath();sky.moveTo(cx,cy-r*1.35);sky.quadraticCurveTo(cx+r*.15,cy-r*.1,cx+r,cy);sky.quadraticCurveTo(cx+r*.14,cy+r*.1,cx,cy+r*1.35);sky.quadraticCurveTo(cx-r*.14,cy+r*.1,cx-r,cy);sky.quadraticCurveTo(cx-r*.14,cy-r*.1,cx,cy-r*1.35);sky.fill()}
@@ -85,11 +86,13 @@ function steer(a,b,keyboard=false){
 }
 function retreat(){still=99;buttonOver=true;force=true}
 world.addEventListener('pointermove',e=>{
+ if(game?.active)return;
  if(e.target.closest('button')){if(!buttonOver)retreat();return}
  steer(e.clientX,e.clientY)
 });
 world.addEventListener('pointerleave',retreat);
 world.addEventListener('pointerdown',e=>{
+ if(game?.active)return;
  if(e.target.closest('button')||e.button!==0)return;
  steer(e.clientX,e.clientY);jump(false);burst(e.clientX,e.clientY,true,18)
 });
@@ -98,7 +101,7 @@ function jump(swap){
  pose=1;force=true;burst(x,y-size*.33,true,swap?76:24);fx('pop')
 }
 document.addEventListener('keydown',e=>{
- if($('card').open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(game?.active||$('card').open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
  e.preventDefault();steer(targetX+(e.key==='ArrowLeft'?-1:1)*w*.09,h*.64,true)}
  if((e.key===' '||e.key==='ArrowUp')&&!e.target.closest('button')){e.preventDefault();if(!e.repeat)jump(false)}
@@ -154,6 +157,11 @@ function tick(ms){
  requestAnimationFrame(tick);
  if(document.hidden||ms-last<15)return;
  let dt=Math.min(.05,(ms-last)/1000);last=ms;now+=dt;still+=dt;
+ if(game?.active){
+   if(!game.paused)particles(dt,now);
+   game.frame(dt);
+   return;
+ }
  const idle=still>5.5;
  if(idle){targetX=home;targetY=base}
  const reduced=motion.matches;
@@ -188,9 +196,14 @@ function tick(ms){
  force=false
 }
 window.addEventListener('resize',fit);
-window.addEventListener('hashchange',()=>applyCard(location.href));
+window.addEventListener('hashchange',()=>{applyCard(location.href);if(game?.active)game.resize()});
 motion.addEventListener('change',()=>{snow=!motion.matches;toggleButton('weather',snow,'Start snow','Pause snow');force=true});
 $('instruction').textContent=coarse.matches?'Drag to guide Pip · Tap to jump':'Move your cursor to guide Pip';
 toggleButton('weather',snow,'Start snow','Pause snow');fit();selectOutfit(0);applyCard(location.href);
+if(pip && typeof installGame==='function'){
+ game=installGame({pip,stage,canvas,fx,motion,coarse,day:()=>day,
+   onReturn(){pose=spin=walk=lean=0;headX=gazeX=restX;headY=gazeY=restY;scale=1;fit()}
+ });
+}
 requestAnimationFrame(tick)
 })();

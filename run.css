@@ -1,0 +1,91 @@
+#start:not([hidden]) + #dress {
+  color:#1a3761;background:#ffffffec;
+  box-shadow:inset 0 1px 2px white,0 4px 0 #b4cae6,0 9px 18px #13366a1c;
+}
+#start:not([hidden]) + #dress:hover {background:white}
+#start svg {width:19px;height:19px}
+#world.racing :is(header,.bottom,.copy,#ground,#alert){display:none}
+#race {
+  position:absolute;inset:0;z-index:7;outline:none;
+  touch-action:none;overflow:hidden;cursor:default;
+  --pad:clamp(16px,3.5vw,64px);
+}
+#raceHud {
+  position:absolute;top:max(3.7vh,env(safe-area-inset-top),16px);
+  left:var(--pad);right:var(--pad);display:flex;align-items:flex-start;justify-content:space-between;
+}
+#raceHud .round,#help,.raceStats {
+  background:#102657c9;
+  border:1px solid #dfedff6b;border-radius:32px;
+  box-shadow:inset 0 1px 0 #fff2,0 5px 18px #0b266333;
+  backdrop-filter:blur(12px);
+}
+#raceHud button:hover {background:#1e3979}
+.raceStats {display:grid;gap:6px;padding:12px 19px;border-radius:24px}
+#lives,#charge {display:flex;align-items:center;gap:6px;line-height:1}
+#lives svg {width:24px;fill:#ff475f;stroke:#ffbcc0;stroke-width:1.3;filter:drop-shadow(0 2px 0 #a60c34)}
+#lives .empty {fill:#859dc5;stroke:none;filter:none;opacity:.46}
+#charge {font-size:1.13rem;font-weight:560;color:#fff6cb}
+#charge svg {width:20px;fill:#ffd74e;filter:drop-shadow(0 2px 0 #e19124)}
+.gauge {width:66px;height:8px;overflow:hidden;border-radius:6px;background:#082047;box-shadow:0 1px #ffffff40}
+#energy {height:100%;width:100%;background:linear-gradient(90deg,#ffa433,#fff074);border-radius:6px;transform-origin:left;transform:scaleX(0)}
+#metres,#callout {
+  position:absolute;left:50%;transform:translateX(-50%);
+  text-align:center;white-space:nowrap;color:#fffdf4;
+  font-weight:620;font-size:clamp(1.54rem,3.5vw,3.1rem);
+  line-height:1.05;letter-spacing:-.032em;
+  text-shadow:0 .065em #5373ab,0 .12em #163567,0 .18em .45em #09184799;
+}
+#metres {font-variant-numeric:tabular-nums;top:4px}
+#callout {
+  top:15.7%;font-size:min(6.3vw,9vh);color:#ffdf70;
+  text-shadow:0 .057em #cb7021,0 .105em #612e31,0 .16em .26em #071a50bb;
+  transform:translateX(-50%) rotate(-4deg);
+}
+#callout.pop {animation:pop .32s cubic-bezier(.2,.9,.31,1.5)}
+#callout.cue {font-size:clamp(1.86rem,4.6vw,3.8rem);color:#fff9dd}
+#help {position:absolute;bottom:max(3%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:11px 22px;font-size:clamp(.94rem,1.42vw,1.23rem);font-weight:500;text-align:center;width:max-content;max-width:96%;line-height:1.22}
+#help:empty {display:none}
+#hit {position:absolute;inset:0;box-shadow:inset 0 0 11vw #ff2949;pointer-events:none;opacity:0}
+#race.rush #hit {box-shadow:inset 0 0 9vw #ffca30a6;opacity:1}
+#race.rush .raceStats {border-color:#ffcd3e}
+#hit.flash {animation:flash .5s ease-out}
+#break {text-align:center;width:min(408px,92%);padding:32px 26px 17px;max-height:94dvh}
+#break .trailName {font-weight:570;color:#cf243a;letter-spacing:.05em;margin-bottom:7px}
+#break h2 {font-size:clamp(2.1rem,5vw,2.9rem);line-height:1}
+#break p {font-size:1rem;line-height:1.4;margin-bottom:18px}
+#break .result {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;color:#48658e;margin:18px 0;background:#e8f3ff;border-radius:20px;padding:15px 0;font-size:.91rem}
+#break strong {display:block;color:#172e58;font-size:clamp(1.19rem,4.5vw,1.52rem);font-weight:600}
+#break .secondary {margin-top:5px}
+#break[open] {animation:appear .23s ease-out}
+@keyframes pop {from{transform:translateX(-50%) scale(.66) rotate(-8deg);opacity:.1}}
+@keyframes flash {0%{opacity:1}100%{opacity:0}}
+@keyframes appear {from{opacity:0;transform:translateY(12px)}}
+@media(max-width:680px){
+  #start:not([hidden]) + #dress {width:47px;padding:0;flex-shrink:0}
+  #start:not([hidden]) + #dress span {display:none}
+  .bottom .tools,#raceHud .tools {gap:7px}
+  #start {padding:0 17px;gap:7px}
+  .raceStats {padding:9px 12px;gap:4px;border-radius:17px}
+  #lives svg {width:19px}
+  #charge {font-size:.94rem;gap:4px}
+  #charge svg {width:15px}
+  .gauge {width:38px;height:6px}
+  #callout {font-size:11vw}
+  #help {font-size:.9rem;padding:10px 13px}
+}
+@media(max-width:360px){
+  #start {padding:0 12px;font-size:.91rem}
+  #start svg {width:15px}
+  #start:not([hidden]) + #dress{width:41px}
+  #raceHud .round {width:35px;height:35px}
+}
+@media(max-height:520px){
+  #callout {top:20%}
+  #help {font-size:.8rem;padding:6px 14px;bottom:2%}
+  .raceStats {padding:6px 12px;gap:3px;border-radius:14px}
+  #lives svg {width:15px}
+  #break {padding:16px}
+  #break .result,#break p {margin:7px 0;padding:0}
+}
+@media(prefers-reduced-motion:reduce){#callout.pop,#hit.flash,#break[open] {animation:none}}
