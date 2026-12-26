@@ -111,7 +111,7 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
     const lives=$('lives');
     if (lives.dataset.left!==String(r.hearts)) {
       lives.dataset.left=r.hearts;
-      lives.setAttribute('aria-label', r.hearts+' hearts');
+      lives.setAttribute('aria-label', r.hearts===1?'1 heart':r.hearts+' hearts');
       [...lives.children].forEach((e,i)=>e.classList.toggle('empty',i>=r.hearts));
     }
     const power=r.rush>0?r.rush/r.rushTime:r.energy/r.capacity;
@@ -126,8 +126,22 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
       const obstacle=r.objects.find(o=>o.kind!=='star' && o.at>r.distance && o.at-r.distance<r.speed*(o.kind==='gift'?1.04:.82));
       if (obstacle) {
         const key={log:'jump',gate:'duck',gift:'dodge'}[obstacle.kind];
-        const [title,help]=prompts[key];
+        let [title,help]=prompts[key];
         const keyboard={jump:'Space or ↑',duck:'Press ↓',dodge:'Use ← or →'};
+        if (key==='dodge') {
+          const safe=[-1,0,1].find(lane=>!r.objects.some(o=>
+            o.at===obstacle.at && o.lane===lane && o.kind!=='star'));
+          if (safe===r.lane) {
+            cue('Stay here!', '');
+            return;
+          }
+          if (safe!==undefined) {
+            const left=safe<r.lane;
+            title=left?'← Go left!':'Go right! →';
+            help=left?'Swipe left':'Swipe right';
+            keyboard.dodge=left?'Press ←':'Press →';
+          }
+        }
         cue(title,r.distance<125?(touch?help:keyboard[key]):'');
       } else if (r.distance<26) {
         cue('Go!', 'Collect 15 stars for Star rush');
