@@ -6,6 +6,8 @@
 
 [![Pip’s controls. Move to guide the snowman, tap to jump, then choose Make a card to share a greeting.](docs/pip-controls.svg)](https://djordje3002.github.io/FlurryChristmas/)
 
+[Play Starfall Run](#play-starfall-run) · [Make a card](#send-a-christmas-card) · [Course logic](run.js)
+
 ## Play Starfall Run
 
 Choose **Start game** to send Pip down the mountain in his current outfit. Follow the stars to find the open lane. Jump over logs, duck under candy-striped gates and steer around stacks of gifts. Every 15 stars gives Pip five seconds of **Star rush** to break through obstacles.
@@ -16,6 +18,12 @@ Choose **Start game** to send Pip down the mountain in his current outfit. Follo
 | Jump | ↑, W or Space | Tap or swipe up | Click |
 | Duck | ↓ or S | Swipe down | Right-click |
 | Pause | Esc or P | Pause button | Pause button |
+
+### Read the first four rows
+
+[![Top-down guide to the first four obstacles. Jump, duck, steer left, then return to the centre.](docs/first-four.svg)](https://djordje3002.github.io/FlurryChristmas/)
+
+Read each panel from the bottom up. The first log and gate span all three lanes. At the first pair of gifts, steer left. Return to the centre for the second pair. After that, [the course generator](run.js) varies the obstacles and marks a route with stars.
 
 The sled speeds up as you go. You have three hearts, and your longest distance stays in your browser. Pause to return to the card, or choose **Play again** at the end. The sled game requires WebGL 2.
 
