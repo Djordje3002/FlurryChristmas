@@ -8,7 +8,9 @@ const colors=[['#e71331','#fff1d3'],['#008266','#ffdf94'],['#6d48bd','#ffbcd5'],
 let pip;
 try{pip=buildPip(canvas)}catch(error){console.warn('Using the lightweight snowman',error);canvas.hidden=true;$('fallback').style.display='block'}
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),rnd=(n,m)=>n+Math.random()*(m-n);
-let w,h,small,size,home,base,now=0,last=0,still=99,buttonOver=false,run=0,watch=0;
+let w,h,small,size,home,base,now=0,last=0,still=99,buttonOver=false;
+const restX=-.50,restY=-.028;
+let gazeX=restX,gazeY=restY,headX=restX,headY=restY;
 let x,y,targetX,targetY,lookX,lookY,lean=0,scale=1,walk=0,lastPuff=0,pose=0,spin=0,previous=0;
 let outfit=0,day=false,snow=!motion.matches,cardMode=false,quiet=true,audio,noise,notice;
 let flakes=[],sparks=[],feet=[],starPositions=[];
@@ -26,7 +28,7 @@ function fit(){
  for(let el of [stage,ground,spark]){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);el.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
  size=small?Math.min(h*.526,w*1.045):Math.min(h*.823,w*.563);
  home=small?w*.517:w*.718;
- base=h*(small?.859:.878);x=targetX=home;y=targetY=base;lookX=small?x-.125*w:.544*w;lookY=base-size*.536;still=99;
+ base=h*(small?.859:.878);x=targetX=home;y=targetY=base;still=99;
  canvas.style.width=canvas.style.height=size+'px';pip?.resize(size);
  $('fallback').style.fontSize=size*.7+'px';$('fallback').style.width=size+'px';
  flakes=Array.from({length:clamp(Math.round(w*h/6200),62,270)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.pow(Math.random(),2)*2.2+.64,seed:rnd(0,6)}));
@@ -73,10 +75,12 @@ function shadow(height,d){
  let g=floor.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#305b9b9c');g.addColorStop(.44,'#436caa52');g.addColorStop(1,'#437ebe00');
  floor.fillStyle=g;floor.globalAlpha=1-height*.65;floor.fillRect(-1,-1,2,2);floor.restore()
 }
-function steer(a,b){
+function steer(a,b,keyboard=false){
  if($('card').open)return;still=0;buttonOver=false;lookX=a;lookY=b;
- let edge=size*.262;
- targetX=clamp(a,edge,w-edge);targetY=base+clamp((b/h-.55)*h*.18,-size*.123,size*.107);
+ // Let the face track small movements without shuffling the whole body.
+ const edge=size*.262, reach=keyboard?0:size*scale*.068;
+ targetX=clamp(clamp(x,a-reach,a+reach),edge,w-edge);
+ targetY=base+clamp((b/h-.55)*h*.205,-size*.123,size*.107);
  force=true
 }
 function retreat(){still=99;buttonOver=true;force=true}
@@ -96,7 +100,7 @@ function jump(swap){
 document.addEventListener('keydown',e=>{
  if($('card').open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
- e.preventDefault();steer(targetX+(e.key==='ArrowLeft'?-1:1)*w*.09,h*.64)}
+ e.preventDefault();steer(targetX+(e.key==='ArrowLeft'?-1:1)*w*.09,h*.64,true)}
  if((e.key===' '||e.key==='ArrowUp')&&!e.target.closest('button')){e.preventDefault();if(!e.repeat)jump(false)}
 });
 $('dress').onclick=()=>{retreat();jump(true)};
@@ -150,10 +154,11 @@ function tick(ms){
  requestAnimationFrame(tick);
  if(document.hidden||ms-last<15)return;
  let dt=Math.min(.05,(ms-last)/1000);last=ms;now+=dt;still+=dt;
- if(still>4.4){targetX=home;targetY=base;lookX=x-size*.127;lookY=base-size*.536}
+ const idle=still>5.5;
+ if(idle){targetX=home;targetY=base}
  const reduced=motion.matches;
  let dx=targetX-x,dy=targetY-y;
- let ease=1-Math.exp(-dt*(reduced?17:5.5));
+ let ease=1-Math.exp(-dt*(reduced?17:idle?5.5:6.6));
  x+=dx*ease;y+=dy*ease;
  let v=clamp(Math.abs(dx)/(size*.206),0,1);
  walk+=(v-walk)*(1-Math.exp(-dt*10));lean+=(clamp(dx/(size*.25),-1,1)-lean)*ease;
@@ -169,9 +174,15 @@ function tick(ms){
  let el=pip?canvas:$('fallback');
  el.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+scale+')';el.style.transformOrigin='0 0';
  copy.style.opacity=1-overlap*.67;
- let lx=clamp((lookX-x)/(size*.24),-1,1),ly=clamp((lookY-(y-d*.524))/(size*.43),-1,1);
+ // Aim from the moving eye line, including the upward motion of a jump.
+ const lx=idle?restX:Math.tanh((lookX-x)/(d*.152));
+ const ly=idle?restY:Math.tanh((lookY-y+d*(.525+height))/(d*.235));
+ const eyeEase=reduced?1:1-Math.exp(-dt*35);
+ const headEase=reduced?1:1-Math.exp(-dt*17);
+ gazeX+=(lx-gazeX)*eyeEase;gazeY+=(ly-gazeY)*eyeEase;
+ headX+=(lx-headX)*headEase;headY+=(ly-headY)*headEase;
  if(force||!reduced||Math.abs(dx)+Math.abs(dy)>.08||walk>.01||pose>0||spin>0){
- pip?.draw(reduced?1:now,lx,ly,reduced?0:lean,reduced?0:walk,hop,twist,day);
+ pip?.draw(reduced?1:now,headX,headY,reduced?0:lean,reduced?0:walk,hop,twist,day,gazeX,gazeY);
  shadow(height,d)}
  if(force||!reduced||snow||sparks.length)particles(dt,reduced?0:now);
  force=false

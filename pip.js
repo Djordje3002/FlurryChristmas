@@ -58,7 +58,7 @@ for(let s of [-1,1]){
 }
 const carrot=material(0xff6a07,{bumpMap:fleck,bumpScale:.025});
 let nose=mesh(face,new T.LatheGeometry([[0,0],[.12,0],[.158,.048],[.153,.132],[.135,.233],[.112,.343],[.078,.464],[.044,.553],[.02,.592],[0,.598]].map(a=>new T.Vector2(...a)),42),carrot,0,-.059,.995);
-nose.rotation.x=pi/2+.061;nose.rotation.z=.29;
+nose.rotation.x=pi/2+.061;nose.rotation.z=.075;
 const mouth=material(0x361928);
 let smilePts=[];
 for(let i=-5;i<=5;i++){let x=i*.068,y=-.358+.113*(i/5)**2;let z=1.04*Math.sqrt(1-x*x/1.18-y*y/1.018);smilePts.push([x,y,z])}
@@ -118,17 +118,21 @@ function outfit(main,trim){
 return {
  resize(n){let q=Math.min(1250,Math.round(n*Math.min(2,devicePixelRatio)));renderer.setSize(q,q,false)},
  outfit,
- draw(time,dx,dy,lean,stride,hop,twist,day){
+ draw(time,dx,dy,lean,stride,hop,twist,day,gazeX=dx,gazeY=dy){
  key.intensity=day?2.26:2.08;rim.intensity=day?2:3.17;
  let blink=time%4.09,closed=blink<.15?Math.sin(pi*blink/.15):0;
  let bounce=Math.sin(time*2.6),waddle=Math.sin(time*14.8)*stride;
  root.rotation.y=twist+dx*.205;root.rotation.z=lean*-.127+.033*waddle+.017*bounce;
- body.scale.y=1+bounce*.008+hop*.025;head.rotation.y=dx*.395-.063;
- head.rotation.x=dy*.315-.04;head.rotation.z=-.041+bounce*.04+.094*lean;
+ body.scale.y=1+bounce*.008+hop*.025;head.rotation.y=dx*.55;
+ head.rotation.x=dy*(dy<0?.49:.405)-.03;head.rotation.z=-.041+bounce*.04+.094*lean;
  head.position.y=.58+bounce*.025;hat.rotation.z=-.115+.097*lean+.04*waddle;
  puff.rotation.z=waddle*.15;puff.position.x=.192+lean*.166+waddle*.044;
  scarf.rotation.z=.162-lean*.456+bounce*.045;scarf.rotation.x=-.15-.055*bounce-.18*stride;
- for(let i=0;i<2;i++){let s=i*2-1;eyes[i].scale.y=1-.945*closed;eyes[i].position.x=s*.397+dx*.037;eyes[i].position.y=.048-dy*.03;
+ for(let i=0;i<2;i++){let s=i*2-1;eyes[i].scale.y=1-.945*closed;
+ // Keep both eyes on the curved surface of the head as they glance around.
+ const ex=s*.397+gazeX*.067,ey=.048-gazeY*.057;
+ eyes[i].position.set(ex,ey,1.026*Math.sqrt(1-(ex/1.085)**2-(ey/1.009)**2));
+ eyes[i].rotation.y=s*.33+gazeX*.1;
  arms[i].rotation.z=s*(.02+.14*Math.sin(time*2.7+i)+hop*.65)+waddle*.54;
  arms[i].rotation.y=-s*.11+.28*waddle}
  renderer.render(scene,camera)
