@@ -123,16 +123,42 @@ function makeTrail(pip, sky, canvas) {
     box(0x18375e,0,1.99,.208,1.06,.97,.08);
     arrow(box,2.16,.27,-1); arrow(box,1.85,.27,-1);
   }));
-  batch('gift', 16, model((box, ball,put) => {
-    for(const [w,y,h,c] of [[2.15,.56,1.12,red],[1.72,1.71,1.18,0x007a7d]]){
-      box(c,0,y,0,w,h,1.58);
-      box(c,0,y+h*.36,0,w+.12,.245,1.68);
-      box(gold,0,y,0,.32,h+.035,1.71);
-      box(gold,0,y-.072,0,w+.035,.22,1.65);
+  // Tall timber barricades are hazards. Small ribboned parcels are loot.
+  batch('crate',16,model((box,ball,put)=>{
+    for(let j=0;j<2;j++){
+      const y=.59+j*1.20;
+      box(0x824226,0,y,0,2.18,1.18,1.62);
+      for(let k=-2;k<3;k++)box(0xac6743,k*.402,y,.825,.379,1,.075);
+      for(const s of [-1,1]){
+        box(0x552a25,s*1.032,y,.897,.138,1.2,.105);
+        box(0x683925,0,y+s*.532,.89,2.1,.12,.125);
+        box(0xe59c62,0,y,.965,2.11,.151,.12,s*.438);
+        for(const v of [-1,1])ball(0xf3b574,s*.926,y+.436*v,1.005,.048);
+      }
     }
-    for(const s of [-1,1])put(new T.TorusGeometry(.27,.085,6,12),gold,.245*s,2.51,0,0,s*.35);
-    ball(gold,0,2.39,0,.195);
+    box(snow,0,2.407,0,2.31,.16,1.81);
+    put(new T.CylinderGeometry(.481,.481,.10,8),red,0,1.19,1.07,Math.PI/2);
+    box(snow,0,1.19,1.137,.63,.143,.061);
   }));
+  function parcel(box,ball,put,paint) {
+    box(paint,0,-.06,0,.91,.8,.91);
+    box(paint,0,.244,0,1.01,.228,1.01);
+    box(gold,0,-.05,0,.157,.85,1.025);
+    box(gold,0,-.05,0,1.025,.85,.157);
+    for(const s of [-1,1]){
+      put(new T.TorusGeometry(.167,.056,6,14),0xffdc50,.156*s,.493,0,0,.39*s);
+      box(0xffde5e,0,-.126,.47*s,.91,.101,.03);
+    }
+    ball(0xffda43,0,.40,0,.113);
+  }
+  for(const [name,color] of [['parcel',0xff1548],['skyParcel',0xbe2bff]]) {
+    batch(name,20,model((...p)=>parcel(...p,color)));
+  }
+  batch('iceRail', 64, model((box,ball)=>{
+    box(0x2087b6,0,-.15,0,.152,.57,.17);
+    ball(0xffeb93,0,.268,0,.162);
+    box(0xf8f2be,0,.056,0,.10,.095,3.21);
+  }),bright);
   const starShape = new T.Shape();
   for(let i=0;i<10;i++){
     const r=i%2 ? .235 : .475, a=i*Math.PI/5;
@@ -143,6 +169,138 @@ function makeTrail(pip, sky, canvas) {
     put(new T.ExtrudeGeometry(starShape,{depth:.13,bevelThickness:.052,bevelSize:.042,bevelSegments:2}),0xff9a00,0,0,-.065);
     for(const s of [-1,1])put(new T.ExtrudeGeometry(starShape,{depth:.006,bevelEnabled:false}),0xffe52f,0,0,s*.122);
   }));
+
+  // Santa is rigged separately so he can trail the player during the run,
+  // wave at the start and pull alongside Pip when the last heart is lost.
+  const santa = new T.Group();
+  const sleigh = model((box,ball,put)=>{
+    const coat=0xce1433, boot=0x341629, cream=0xfff6dd, skin=0xffb083;
+    const oval=(c,x,y,z,a,b,d)=>{
+      const geo=new T.SphereGeometry(1,20,14);
+      geo.scale(a,b,d);put(geo,c,x,y,z);
+    };
+    // Curled brass runners, painted wood tub and headlamps.
+    box(0x8c172a,0,.56,0,2.22,.46,2.74);
+    box(coat,0,.886,1.264,2.18,.57,.235);
+    box(gold,0,1.174,1.28,2.34,.096,.282);
+    box(0xc17d3c,0,1.15,-1.16,1.97,.85,.14);
+    for(const s of [-1,1]){
+      box(gold,.91*s,.158,0,.12,.13,3.13);
+      put(new T.TorusGeometry(.29,.069,7,20,Math.PI*1.6),gold,.91*s,.45,1.54,0,Math.PI/2,0);
+      for(const z of [-.92,.92])box(gold,.91*s,.29,z,.112,.283,.1);
+      box(coat,1.063*s,.916,-.07,.19,.716,2.632,0,.08);
+      box(gold,1.063*s,1.278,-.07,.22,.097,2.66,0,.08);
+      ball(0xffd563,.91*s,1.176,1.346,.19);
+      ball(0xffffda,.91*s,1.176,1.436,.14);
+      oval(boot,s*.36,1.023,.742,.29,.26,.365);
+    }
+    const badge=new T.ExtrudeGeometry(starShape,{depth:.08,bevelEnabled:false});
+    badge.scale(.851,.851,.851);
+    put(badge,0xffce44,0,.87,1.411);
+    oval(0x8f3929,-.736,1.55,-.917,.686,.851,.56);
+    oval(0x963622,-.816,2.39,-.929,.32,.203,.295);
+    oval(gold,-.82,2.22,-.92,.236,.11,.197);
+    box(0x00846c,.767,1.56,-.884,.825,.84,.804);
+    box(gold,.767,1.56,-.884,.125,.88,.837);
+    box(red,.815,2.222,-.842,.648,.479,.6,0,.06,-.134);
+    box(gold,.82,2.222,-.842,.129,.513,.62,0,.06,-.134);
+    oval(coat,0,1.506,0,.815,.887,.668);
+    oval(boot,0,1.317,.026,.826,.153,.688);
+    box(gold,0,1.313,.719,.308,.253,.079);
+    box(boot,0,1.313,.773,.189,.122,.042);
+    oval(skin,0,2.424,.124,.65,.631,.565);
+    oval(cream,0,2.075,.367,.647,.566,.42);
+    for(let j=-3;j<=3;j++){
+      const x=j*.159;
+      oval(cream,x,1.757+.034*j*j,.617-.019*j*j,.174,.239,.138);
+    }
+    for(const s of [-1,1]){
+      oval(cream,s*.54,2.34,.157,.207,.386,.326);
+      ball(0xff846a,s*.358,2.304,.593,.122);
+      oval(boot,s*.225,2.525,.654,.069,.089,.051);
+      ball(snow,s*.22-.012,2.558,.703,.023);
+      oval(cream,s*.229,2.687,.607,.165,.045,.062);
+      put(new T.TorusGeometry(.156,.018,6,20),0xf1ad35,s*.22,2.494,.709);
+      oval(cream,s*.162,2.193,.773,.22,.118,.107);
+    }
+    box(gold,0,2.493,.71,.13,.027,.021);
+    oval(0xff9274,0,2.316,.744,.152,.127,.147);
+    oval(boot,0,2.049,.783,.095,.06,.03);
+    oval(coat,0,2.917,.111,.635,.512,.571);
+    oval(coat,.297,3.184,.098,.487,.231,.334);
+    oval(coat,.66,2.993,.11,.171,.292,.181);
+    ball(cream,.76,2.823,.173,.192);
+    for(let j=0;j<23;j++){
+      const a=TAU*j/23;
+      ball(cream,.61*Math.sin(a),2.804+.025*Math.sin(a),.12+.549*Math.cos(a),.123);
+    }
+  });
+  santa.add(new T.Mesh(sleigh,lit));
+  const arms=[];
+  for(const s of [-1,1]){
+    const arm=new T.Mesh(model((box,ball,put)=>{
+      put(new T.CylinderGeometry(.212,.237,.66,12),red,0,.27,0);
+      ball(0xfff6dd,0,.599,0,.236);
+      ball(0x035453,0,.837,0,.232);
+      ball(0x087665,-s*.179,.79,.102,.11);
+    }),lit);
+    arm.position.set(.576*s,1.865,.105);santa.add(arm);arms.push(arm);
+  }
+  const rear = new T.PerspectiveCamera(34,1,.1,70);
+  const rearSky = new T.Color(0x204377);
+  const mirror=document.getElementById('mirror');
+  let port;
+  function measureMirror(){
+    const rect=mirror.getBoundingClientRect();
+    const px=canvas.width/width,py=canvas.height/height;
+    port=[rect.left*px,(height-rect.bottom)*py,rect.width*px,rect.height*py].map(Math.round);
+    rear.aspect=rect.width/rect.height;
+    rear.updateProjectionMatrix();
+  }
+  let chaseX=0,chaseZ=10;
+  function chase(run,dt,reduced){
+    const arrest=!run.hearts;
+    const intro=run.intro>.83;
+    const close=arrest||intro;
+    const t=run.time+run.caught;
+    const b=reduced?0:Math.sin(t*5);
+    const a=1-Math.exp(-dt*3);
+    chaseX+=(run.x*lane-chaseX)*a;
+    chaseZ+=(run.santaGap-chaseZ)*a;
+    const side=ratio<.8?1.45:2;
+    if(close){
+      const approach=arrest?Math.min(1,run.caught/.98):1;
+      santa.position.set(run.x*lane-side*(.65+.35*approach),.09+b*.055,arrest?8-7.25*approach:2.05);
+      santa.rotation.set(0,Math.PI-.21,b*.02);
+    }else{
+      santa.position.set(chaseX+Math.sin(t*2)*.64,.19+b*.096,Math.max(5.5,chaseZ));
+      santa.rotation.set(-.03,Math.PI+Math.sin(t*2)*.178,b*.057);
+    }
+    arms[0].rotation.set(close ? .31 :1.53,0,close ? .69+.43*b:.57);
+    arms[1].rotation.set(1.56,0,-.73);
+    return close;
+  }
+  function drawMirror(run){
+    if(!port || port[2]<1 || port[3]<1)return;
+    const x=run.x*lane;
+    rear.position.set(x*.45,1.92,Math.min(1.8,santa.position.z-6.55));
+    rear.lookAt(.88*santa.position.x,1.82,santa.position.z);
+    renderer.setScissorTest(true);
+    renderer.setScissor(...port);
+    renderer.setViewport(...port);
+    scene.background=rearSky;
+    santa.visible=true;
+    sled.visible=sledShadow.visible=false;
+    try {renderer.render(scene,rear)}
+    finally{
+      sled.visible=sledShadow.visible=true;
+      scene.background=null;
+      renderer.setScissorTest(false);
+      renderer.setViewport(0,0,canvas.width,canvas.height);
+    }
+  }
+
+  scene.add(santa);
 
   // Gold hoops and blue take-off ramps are optional bonus routes.
   batch('ramp', 4, model((box,ball,put)=>{
@@ -280,6 +438,49 @@ function makeTrail(pip, sky, canvas) {
   const ground=new T.Mesh(new T.PlaneGeometry(215,120), new T.MeshBasicMaterial({color:0xb8d6f3}));
   ground.rotation.x=-Math.PI/2;ground.position.set(0,-.036,-42);scene.add(ground);
 
+  const iceMap=texture(512,512,(c,w,h)=>{
+    const g=c.createLinearGradient(0,0,w,0);
+    ['#2092bd','#aff6ff','#54cddd','#9df5ff','#2092bd'].forEach((v,i)=>g.addColorStop(i/4,v));
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    for(const x of [0,w/3,2*w/3,w-6]){
+      c.fillStyle='#e7ffff';c.fillRect(x,0,6,h);
+    }
+    for(let j=0;j<3;j++){
+      const x=(j+.5)*w/3;
+      c.strokeStyle='#edffff97';c.lineWidth=10;
+      for(let k=0;k<4;k++){
+        c.beginPath();c.moveTo(x-51,k*128+85);c.lineTo(x,k*128+33);c.lineTo(x+51,k*128+85);c.stroke();
+      }
+    }
+  });
+  iceMap.wrapT=T.RepeatWrapping;
+  iceMap.anisotropy=4;
+  const upper=new T.PlaneGeometry(lane*3,1,1,88);
+  const bridge=new T.Mesh(upper,new T.MeshBasicMaterial({map:iceMap,side:T.DoubleSide}));
+  bridge.frustumCulled=false;scene.add(bridge);
+  function deckHeight(way,at) {
+    const u=Math.min(1,Math.max(0,(way.end-at)/12));
+    return .018+3.65*u*u*(3-2*u);
+  }
+  function drawBridge(way,d,bend){
+    bridge.visible=!!way;
+    if(!way)return;
+    const pos=upper.attributes.position,uv=upper.attributes.uv;
+    const len=way.end-way.start;
+    for(let i=0;i<=88;i++){
+      const at=way.start+len*i/88,z=at-d;
+      for(let k=0;k<2;k++){
+        pos.setXYZ(i*2+k,bend(z)+(k-.5)*lane*3,deckHeight(way,at),-z);
+        uv.setY(i*2+k,at/8);
+      }
+    }
+    pos.needsUpdate=uv.needsUpdate=true;
+    for(let at=way.start;at<way.end-2;at+=3.2){
+      const z=at-d;
+      for(const s of [-1,1])place('iceRail',bend(z)+s*3.96,deckHeight(way,at)+.34,-z);
+    }
+  }
+
   const blur=texture(128,128,c=>{
     const g=c.createRadialGradient(64,64,0,64,64,64);
     g.addColorStop(0,'#fff');g.addColorStop(.35,'#ffffff9f');g.addColorStop(1,'#ffffff00');
@@ -304,6 +505,8 @@ function makeTrail(pip, sky, canvas) {
   });
   const deck=new T.Mesh(wood,lit);
   const golden = new T.MeshStandardMaterial({color:0xffbc28,metalness:.29,roughness:.27,emissive:0x823a01});
+  const finishes=[lit,...[0x00bc91,0x459dff,0xad51d9].map(color=>
+    new T.MeshStandardMaterial({color,metalness:.18,roughness:.31})),golden];
   const trim = new T.Mesh(model((box,ball,put)=>{
     for(const s of [-1,1]){
       box(0xfff294,s*.601,.416,0,.07,.079,1.94);
@@ -338,6 +541,7 @@ function makeTrail(pip, sky, canvas) {
     const dpr=Math.min(1.65,devicePixelRatio,Math.sqrt(2350000/(w*h)));
     renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);
     canvas.style.transform='none';
+    measureMirror();
     canvas.style.width='100%';canvas.style.height='100%';
     ratio=w/h;
     cam.aspect=ratio;
@@ -391,7 +595,7 @@ function makeTrail(pip, sky, canvas) {
   }
 
   function enter(){
-    fx=[];camX=0;cam.fov=55;cam.updateProjectionMatrix();
+    fx=[];camX=chaseX=0;chaseZ=10;cam.fov=55;cam.updateProjectionMatrix();
     sled.add(root);
     root.position.set(0,1.245,0);
   }
@@ -404,7 +608,7 @@ function makeTrail(pip, sky, canvas) {
     const count=event==='rush'?34:event==='star'?7:18;
     for(let i=0;i<count;i++) {
       const a=Math.random()*TAU, speed=2+Math.random()*4;
-      fx.push({x:run.x*lane,y:run.height+.64,z:.18,vx:speed*Math.cos(a),
+      fx.push({x:run.x*lane,y:run.level+run.height+.64,z:.18,vx:speed*Math.cos(a),
         vy:Math.random()*6+1,vz:speed*Math.sin(a),life:.33+Math.random()*.42});
     }
   }
@@ -413,6 +617,8 @@ function makeTrail(pip, sky, canvas) {
     for(const mesh of Object.values(batches))mesh.count=0;
     const d=run.distance, t=run.time, rush=run.rush>0;
     const flight=run.flight;
+    const close=chase(run,dt,reduced);
+    const way=close?null:run.skyway;
     const curve=z=>reduced ? 0 : (Math.sin(z/31)*4.5 + Math.sin(z/57)*4.9);
     const bend=z=>curve(z+d)-curve(d);
     const pos=road.attributes.position,uv=road.attributes.uv;
@@ -422,11 +628,12 @@ function makeTrail(pip, sky, canvas) {
       uv.setY(j,(d+z)/9);
     }
     pos.needsUpdate=true;uv.needsUpdate=true;
+    drawBridge(way,d,bend);
     // Rows wrap behind the camera. Every obstacle uses the same bend as its lane.
     for(let j=-3;j<22;j++){
       const k=Math.floor(d/4)+j,z=k*4-d,b=bend(z);
       const zone=Math.floor(Math.max(0,k*4)/240)%3;
-      if(k%4===0 && zone && z> -4)place(zone===1?'iceArch':'garland',b,0,-z);
+      if(k%4===0 && zone && z> -4 && (!way || k*4>way.end+5))place(zone===1?'iceArch':'garland',b,0,-z);
       for(const s of [-1,1]){
         place('post',b+s*4.18,0,-z);
         if(k%3===0){
@@ -454,11 +661,19 @@ function makeTrail(pip, sky, canvas) {
       }
     }
 
-    for(const item of run.objects){
+    if(!close)for(const item of run.objects){
+      if(way && !item.upper && item.at>=way.start && item.at<way.end)continue;
+      if(item.upper&&!way)continue;
       const z=(item.at-d)*(item.kind==='ball'?1.34:1);
       if(z > 84 || z < (item.kind==='ramp'?-3.45:-.73))continue;
       let x=bend(z)+lane*item.lane;
-      if(item.kind==='ramp'){
+      if(item.kind==='present'){
+        const base=item.upper?deckHeight(way,item.at):0;
+        const y=base+item.y+.103*Math.sin(t*3+item.at);
+        place(item.upper?'skyParcel':'parcel',x,y,-z,1,.39+.33*Math.sin(2*t+item.at),.08*Math.sin(3*t));
+        place('light',x,y,-z-.24,2.65);
+        place('shade',x,base+.02,-z,1.48);
+      }else if(item.kind==='ramp'){
         place('ramp',x,0,-z);
       }else if(item.kind==='ring'){
         place('ring',x,item.y,-z,1,0,reduced?0:t*.68);
@@ -488,34 +703,38 @@ function makeTrail(pip, sky, canvas) {
     const face=startTurn*startTurn*(3-2*startTurn);
     const sway=reduced?0:run.lean;
     const riderX=run.x*lane;
-    const height=run.height;
+    const height=close?0:run.height;
     const bump=reduced ? 0 : .021*Math.sin(d*2);
     const duck=run.crouch;
-    const tilt=run.immune>1.28&&!reduced ? Math.sin((run.immune-1.28)*31)*.18 : 0;
+    const tilt=!close&&run.immune>1.28&&!reduced ? Math.sin((run.immune-1.28)*31)*.18 : 0;
     const u=flight?(d-flight.at)/flight.length:0;
-    const twist=reduced?0:TAU*run.spin;
-    sled.position.set(riderX,height+bump,0);
-    sled.rotation.set(flight ? .27*(1-2*u):height*.057,-sway*.20+twist,-sway*.15+tilt);
-    trim.visible=run.gold;
-    deck.material=run.gold?golden:lit;
+    const twist=reduced||close?0:TAU*run.spin;
+    // Rotate around the rider's centre of mass, keeping the runners clear.
+    const flip=reduced||close?0:TAU*run.flip;
+    const rise=close?0:run.level;
+    sled.position.set(riderX,rise+height+bump+.97*(1-Math.cos(flip)),-.97*Math.sin(flip));
+    sled.rotation.set(flip+(flight ? .19*(1-2*u):height*.057),-sway*.20+twist,-sway*.15+tilt);
+    const paint=run.paint??(run.gold?4:0);
+    trim.visible=paint!==0;
+    deck.material=finishes[paint]||lit;
     bubble.visible=band.visible=run.shield&&!rush;
     band.rotation.x=.32*Math.sin(t*3);
     band.rotation.y=.18*Math.sin(t*2);
-    sledShadow.position.set(riderX,.035,0);
+    sledShadow.position.set(riderX,.04+(way&&d>=way.start?rise:0),0);
     sledShadow.scale.set(2.36+height*.35,1,3.21);
     sledShadow.material.opacity=Math.max(.12,.84-height*.21);
     root.position.y=.365+.875*(1-duck*.66);
     root.scale.set(.365,.365*(1-duck*.66),.365);
-    pip.draw(t,-sway*.9,.06,-sway,.34,Math.min(1,height)+face*.65, Math.PI*(1-face),day,0,0,true);
+    pip.draw(t,-sway*.9,.06,-sway,.34,Math.min(1,height)+face*.65, Math.PI,day,0,0,true);
     ring.visible=halo.visible=rush;
     ring.rotation.y=t*3;
     ring.rotation.z=t;
-    if(!reduced && run.intro<=0){
+    if(!reduced && !close && run.intro<=0){
       for(let j=0;j<64;j++){
         const u=(j*.127+t*1.9)%1, s=j%2?1:-1;
         const x=riderX+s*(.44+u*(.54+.33*Math.sin(j*24.6)));
-        if(height<.1 || rush || flight || run.gold)place(rush||run.gold||flight?'sparks':'dust',x,height+.1+Math.sin(u*Math.PI)*(.27+.16*Math.sin(j)),.58+u*2,
-          rush||run.gold||flight ? .19*(1-u):1.58*(1-u),j+t);
+        if(height<.1 || rush || flight || run.gold)place(rush||paint===4||flight?'sparks':'dust',x,rise+height+.1+Math.sin(u*Math.PI)*(.27+.16*Math.sin(j)),.58+u*2,
+          rush||paint===4||flight ? .19*(1-u):1.58*(1-u),j+t);
       }
       for(const p of fx){
         p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=12*dt;p.life-=dt;
@@ -529,12 +748,19 @@ function makeTrail(pip, sky, canvas) {
     camX+=(riderX*follow-camX)*(1-Math.exp(-dt*9));
     introScale=1-face*.21;
     const dist=camScale*introScale;
-    cam.position.set(camX,3.95*dist+.59*height,6.4*dist+.16*height);
-    cam.rotation.set(-.218-.032*face,0,0);
+    if(close){
+      cam.position.set(riderX-.68,2.12,-5.15*camScale);
+      cam.lookAt(riderX-.68,1.82,0);
+    }else{
+      cam.position.set(camX,3.95*dist+.59*height+rise,6.4*dist+.16*height);
+      cam.rotation.set(-.218-.032*face-.042*rise/3.65,0,0);
+    }
     const fov=55+(!reduced?(rush?6:flight?4:0):0);
     cam.fov+=(fov-cam.fov)*(1-Math.exp(-dt*5));
     cam.updateProjectionMatrix();
+    santa.visible=close;
     renderer.render(scene,cam);
+    if(!close)drawMirror(run);
   }
   return {enter,leave,resize,draw,burst};
 }

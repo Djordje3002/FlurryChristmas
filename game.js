@@ -4,6 +4,40 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
   const world = $('world'), ui = $('race'), menu = $('break');
   const bestKey = 'flurry.starfall.best';
   const scoreKey='flurry.starfall.points', goldKey='flurry.starfall.gold';
+  const giftKey='flurry.starfall.gifts', paintKey='flurry.starfall.paint';
+  const paints=[
+    ['Cherry','#ed344b',0],['Mint','#00bc91',5],['Ice blue','#459dff',12],
+    ['Berry','#ad51d9',25],['Gold','#efac16',Infinity]
+  ];
+  let total=0,paint=0;
+  try{
+    total=Math.max(0,parseInt(localStorage.getItem(giftKey),10)||0);
+    const saved=localStorage.getItem(paintKey);
+    paint=saved===null?-1:parseInt(saved,10);
+  }catch{}
+  const unlocked=i=>i===4?gold:total>=paints[i][2];
+  const selectPaint=i=>{
+    if(!unlocked(i))return;
+    paint=i;
+    try{localStorage.setItem(paintKey,String(i))}catch{}
+    if(run)run.paint=paint;
+    if(paused && run)trail.draw(run,0,motion.matches);
+    updatePaint();
+  };
+  function updatePaint(){
+    $('collection').textContent=total+' gifts collected';
+    paints.forEach(([label,color,needed],i)=>{
+      const swatch=$('paint'+i);
+      const ready=unlocked(i);
+      swatch.style.backgroundColor=color;
+      swatch.disabled=!ready;
+      swatch.title=ready?label:i===4?'Fly through three rings in one run':needed+' gifts for '+label;
+      swatch.setAttribute('aria-label',swatch.title);
+      swatch.setAttribute('aria-pressed',String(i===paint));
+      swatch.textContent=ready?(i===paint?'✓':''):i===4?'★':needed;
+    });
+  }
+  paints.forEach((_,i)=>{$('paint'+i).onclick=()=>selectPaint(i)});
   const zones=['Snowbell Village','Crystal Pass','Peppermint Woods'];
   let high=0,gold=false,noticeUntil=0,noticePriority=0;
   let run, trail, best = 0, paused = false, pointer = null, previousCue = '';
@@ -12,6 +46,7 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
     high=Math.max(0,Number(localStorage.getItem(scoreKey))||0);
     gold=localStorage.getItem(goldKey)==='yes';
   } catch {}
+  if(!paints[paint]||!unlocked(paint))paint=gold?4:0;
   const prompts = {
     jump: ['↑  Jump!', 'Swipe up or tap'],
     duck: ['↓  Duck!', 'Swipe down']
@@ -31,10 +66,11 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
       best = score;
       try { localStorage.setItem(bestKey, String(best)) } catch {}
     }
-    $('resultTitle').textContent = over ? 'Run complete!' : 'Paused';
+    $('resultTitle').textContent = over ? 'Santa caught you!' : 'Paused';
     $('again').textContent = over ? 'Play again' : 'Resume';
     $('score').textContent = score + ' m';
     $('haul').textContent = run.stars;
+    $('presentsResult').textContent=run.presents;
     $('best').textContent = best + ' m';
     $('record').textContent=highScore?'New high score!':record?'New distance record!':zones[run.zone];
     $('pointsResult').textContent=run.points.toLocaleString('en-US')+' pts';
@@ -42,8 +78,9 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
     $('mission').textContent=(run.gold?'Golden sled unlocked':run.rings+'/3 rings for the golden sled')+
       ' · '+run.tricks+(run.tricks===1?' spin':' spins');
     $('controls').textContent = coarse.matches
-      ? 'Swipe to steer, jump or duck. Tap in the air to spin. Keep a clean streak for up to 5× points.'
-      : 'Steer with ← →, jump with ↑ and duck with ↓. Press Space in the air to spin. A clean streak earns up to 5× points.';
+      ? 'Swipe to steer, jump or duck. Tap during a ramp jump to reach the ice bridge. Five gifts restore a missing heart.'
+      : 'Use ← → to steer, ↑ to jump and ↓ to duck. Press Space during a ramp jump to reach the ice bridge. Five gifts restore a missing heart.';
+    updatePaint();
     menu.showModal();
     $('again').focus();
   }
@@ -71,7 +108,16 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
     $('reward').textContent=message;
   }
   function event(name) {
+    if(name==='present'||name==='heal'){
+      total++;
+      try{localStorage.setItem(giftKey,String(total))}catch{}
+      const earned=paints.find(p=>p[2]===total);
+      if(earned) reward(earned[0]+' sled unlocked!',1.8,4);
+    }
     switch(name) {
+      case 'skyway': reward('Ice bridge!',1.25,2);break;
+      case 'heal': reward('Five gifts! +1 heart',1.4,3);break;
+      case 'present': reward('Gift! +'+100*run.multiplier,.69);break;
       case 'zone': reward(zones[run.zone],1.48,2); break;
       case 'shield': reward('Shield ready',1.1,2); break;
       case 'magnet': reward('Star magnet · 7 s',1.1,2); break;
@@ -81,6 +127,7 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
       case 'combo': reward(run.streak+' clean · '+run.multiplier+'× points',1.18); break;
       case 'unlock':
         gold=true;
+        selectPaint(4);
         try{localStorage.setItem(goldKey,'yes')}catch{}
         reward('Golden sled unlocked!',2.4,4);
         break;
@@ -90,8 +137,8 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
       void $('hit').offsetWidth;
       $('hit').classList.add('flash');
     }
-    if (['hit','star','rush','smash','launch','shield','magnet','block','unlock','ring','trick'].includes(name) && !motion.matches) trail.burst(run,name);
-    if (['star','jump','rush','ring','magnet','shield','trick','unlock'].includes(name)) fx('pop');
+    if (['hit','star','rush','smash','launch','shield','magnet','block','unlock','ring','trick','present','heal','skyway'].includes(name) && !motion.matches) trail.burst(run,name);
+    if (['star','jump','rush','ring','magnet','shield','trick','unlock','present','heal','skyway'].includes(name)) fx('pop');
     else if (['duck','hit','land','launch','smash','block'].includes(name)) fx('snow');
   }
   function start() {
@@ -99,6 +146,7 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
     world.classList.add('racing');
     ui.hidden=false;
     run=createRun(event,Math.random,gold);
+    run.paint=paint;
     noticeUntil=noticePriority=0;
     $('reward').textContent='';
     previousCue='';
@@ -145,6 +193,10 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
     const set=(id,value)=>{if($(id).textContent!==String(value))$(id).textContent=value};
     set('distance',Math.floor(r.distance));
     set('stars',r.stars);
+    set('presents',r.presents);
+    set('gap',Math.round(r.santaGap)+' m');
+    $('pursuit').classList.toggle('waiting',r.intro>.83 || !r.hearts);
+    $('pursuit').classList.toggle('near',r.santaGap<7);
     set('points',r.points.toLocaleString('en-US'));
     set('combo',r.multiplier+'×');
     set('ringCount',r.gold?'Gold':r.rings+'/3');
@@ -159,21 +211,28 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
     }
     const power=r.rush>0?r.rush/r.rushTime:r.energy/r.capacity;
     $('energy').style.transform='scaleX('+power+')';
+    if(!r.hearts) {cue('Caught!', '');return}
     if(r.intro>0) {
-      cue('Starfall Run',touch?'Swipe to steer, jump and duck':'← →  Steer　 ↑  Jump　 ↓  Duck',true);
+      cue('Starfall Run',r.intro>.83?'Grab the gifts and outrun Santa!':touch?'Swipe to steer, jump and duck':'← →  Steer　 ↑  Jump　 ↓  Duck',true);
       return;
     }
-    const spinTip=touch?'Tap in the air to spin':'Press Space in the air to spin';
+    const spinTip=touch?'Tap now for the ice bridge':'Space now for the ice bridge';
     const next=r.rows[0];
     if (r.flight) {
       const flight=r.flight;
       const beforeHoop=r.distance<flight.at+flight.length*.52;
       const direction=flight.end-r.lane;
       const prompt=!beforeHoop || !direction ? '' : direction<0?'← Ring left':'Ring right →';
-      cue(prompt,r.spin>0?'':spinTip);
+      cue(prompt,r.skyway?'Follow the purple presents':spinTip);
       return;
     }
-    if(r.immune>1.2) {cue('Ouch!', '');return}
+    if(r.skyway) {
+      const gift=r.objects.find(o=>o.upper && !o.gone && o.at-r.distance>.25);
+      const tip=gift && gift.at-r.distance<r.speed*1.1 && gift.lane!==r.lane;
+      cue(tip?(gift.lane<r.lane?'← Gifts':'Gifts →'):'',r.skyway.end-r.distance<12?'Back to the snow':'');
+      return;
+    }
+    if(r.immune>1.2) {cue('Ouch!', 'Santa is closing in!');return}
     if(next && next.at>=r.distance) {
       const seconds=(next.at-r.distance)/r.speed;
       const {kind,lane}=next;
@@ -183,8 +242,8 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
       }
       if(kind==='ramp' && seconds<1.32) {
         const move=lane-r.lane;
-        cue(move===0?'Take off!':move<0?'← Ramp left':'Ramp right →',
-          r.distance<25?'Fly through 3 rings for a golden sled':'Aim for the gold ring');
+        cue(move===0?'Ramp!':move<0?'← Ramp left':'Ramp right →',
+          touch?'Tap in the air for the ice bridge':'Press Space in the air for the ice bridge');
         return;
       }
       const dodge=['ball','gift','mixed'].includes(kind);
@@ -260,7 +319,7 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
     for(let i=0;i<steps;i++)run.step(dt/steps);
     updateHud();
     trail.draw(run,dt,motion.matches);
-    if(run.hearts===0)showMenu();
+    if(run.hearts===0 && (motion.matches || run.caught>=1.75))showMenu();
   }
   return {get active(){return !!run},get paused(){return paused},frame,resize};
 }

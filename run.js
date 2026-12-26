@@ -7,6 +7,7 @@ function createRun(emit = () => {}, random = Math.random, gold = false) {
     lane: 0, x: 0, lean: 0, height: 0, crouch: 0, objects: [], rows: [],
     points: 0, streak: 0, multiplier: 1, tricks: 0, rings: 0, gold,
     magnet: 0, shield: false, flight: null, spin: 0, zone: 0,
+    presents: 0, flip: 0, skyway: null, level: 0, santaGap: 10, caught: 0,
     steer, jump, duck, step
   };
   let bufferedJump = 0, jumpTime = 0, duckTime = 0, next = 46, row = 0, route = 0;
@@ -18,6 +19,7 @@ function createRun(emit = () => {}, random = Math.random, gold = false) {
   function flightHeight(u) {
     return (1-u)*(.65+12.4*u);
   }
+  const smooth = x => { x=Math.min(1,Math.max(0,x)); return x*x*(3-2*x) };
   function ramp(at, start, end, length) {
     run.rows.push({kind:'ramp',at,lane:start,end,length});
     add('ramp',start,at);
@@ -48,7 +50,7 @@ function createRun(emit = () => {}, random = Math.random, gold = false) {
           : kind==='ball' ? (previous===0?pick([-1,1]):0)
           : pick(lanes.filter(l=>l!==previous));
         const blocked = lanes.filter(l=>l!==route);
-        const solid = kind==='ball' ? 'ball' : 'gift';
+        const solid = kind==='ball' ? 'ball' : 'crate';
         add(solid,blocked[0],next);
         add(kind==='mixed'?pick(['gate','log']):solid,blocked[1],next);
         if (kind==='ball' && phase<2) gap=24;
@@ -63,6 +65,7 @@ function createRun(emit = () => {}, random = Math.random, gold = false) {
           : kind==='gate' && back<6 ? .46 : .86;
         add('star',route,next-back,y);
       }
+      if (row>0 && kind!=='ball') add('present',route,next-21,.92);
       if (row===0 || (row>=4 && (phase===3 || phase===8))) {
         // A short detour. The centre stays clear for anyone who skips it.
         fork(next+17);
@@ -70,6 +73,7 @@ function createRun(emit = () => {}, random = Math.random, gold = false) {
       }
       if (row===3 || (row>=4 && (phase===2 || phase===7))) {
         const end=route===0?pick([-1,1]):0;
+        add('present',route,next+11,.92);
         ramp(next+24,route,end,32);
         route=end;
         gap+=56;
@@ -79,6 +83,21 @@ function createRun(emit = () => {}, random = Math.random, gold = false) {
     }
   }
 
+  // A trick during a ramp flight opens a second track over the same
+  // stretch of ground. The ice descends before the next ground-only row.
+  function openSkyway() {
+    const f=run.flight;
+    const start=f.at+f.length;
+    const end=start+(f.length===18?80:69);
+    run.skyway={start,end,rise:Math.max(run.distance,f.at+f.length*.50)};
+    const side=f.end===0?(run.zone===1?1:-1):f.end;
+    const path=f.end===0?[0,side,0,-side]:[side,0,-side,0];
+    path.forEach((lane,i)=>{
+      const at=start+4+i*(end-start-16)/4;
+      for(const extra of [0,5]) run.objects.push({kind:'present',lane,at:at+extra,y:.94,upper:true});
+    });
+    emit('skyway');
+  }
   function steer(lane) {
     run.lane=Math.max(-1,Math.min(1,lane));
   }
@@ -91,6 +110,7 @@ function createRun(emit = () => {}, random = Math.random, gold = false) {
         trick=true;
         turnDuration=Math.min(.56,air*.88);
         rotation=turnDuration;
+        if (run.flight && !run.skyway) openSkyway();
         emit('spin');
       }
       return;
@@ -118,6 +138,7 @@ function createRun(emit = () => {}, random = Math.random, gold = false) {
   }
   function moveSled(dt) {
     const oldHeight=run.height;
+    run.flip=0;
     jumpTime=Math.max(0,jumpTime-dt);
     duckTime=Math.max(0,duckTime-dt);
     run.crouch+=((duckTime>0?1:0)-run.crouch)*(1-Math.exp(-dt*24));
@@ -140,10 +161,12 @@ function createRun(emit = () => {}, random = Math.random, gold = false) {
     if (run.flight) {
       const u=Math.min(1,(run.distance-run.flight.at)/run.flight.length);
       run.height=flightHeight(u);
+      run.flip=smooth((u-.04)/.92);
       if (u===1) run.flight=null;
     } else {
       const u=jumpTime/.92;
       run.height=7.6*u*(1-u);
+      run.flip=jumpTime>0?smooth((1-u-.05)/.9):0;
     }
     if (oldHeight>0 && run.height===0) land();
     if (bufferedJump>0 && !jumpTime) { bufferedJump=0; jump() }
@@ -161,11 +184,26 @@ function createRun(emit = () => {}, random = Math.random, gold = false) {
       emit('rush');
     }
   }
+  function collectPresent(item) {
+    item.gone=true;
+    run.presents++;
+    run.santaGap=Math.min(13,run.santaGap+1.15);
+    award(100);
+    if(run.presents%5===0 && run.hearts<3) {
+      run.hearts++;
+      emit('heal');
+    }else emit('present');
+  }
   function check(item) {
     const ahead=item.at-run.distance;
     if (item.gone || ahead>1.15 || ahead< -1.15) return;
+    const upper=run.skyway && item.at>=run.skyway.start && item.at<run.skyway.end;
+    if (!!upper!==!!item.upper) return;
     const side=Math.abs(run.x-item.lane);
     switch (item.kind) {
+      case 'present':
+        if (side<.51 && run.height<1.52 && Math.abs(ahead)<.8) collectPresent(item);
+        return;
       case 'star':
         if (run.rush>0 || run.magnet>0 || (side<.51 && Math.abs(item.y-(.78+run.height))<1.12)) collect(item);
         return;
@@ -207,13 +245,18 @@ function createRun(emit = () => {}, random = Math.random, gold = false) {
       return;
     }
     run.hearts--;
+    run.santaGap=Math.max(5.5,run.santaGap-3.35);
     run.immune=1.8;
     run.multiplier=1;
     run.streak=0;
     emit('hit',item);
   }
   function step(dt) {
-    if (!run.hearts) return;
+    if (!run.hearts) {
+      run.caught=Math.min(1.8,run.caught+dt);
+      run.santaGap=Math.max(0,run.santaGap-dt*13);
+      return;
+    }
     run.time+=dt;
     run.intro=Math.max(0,run.intro-dt);
     const dx=run.lane-run.x;
@@ -230,9 +273,17 @@ function createRun(emit = () => {}, random = Math.random, gold = false) {
     const zone=Math.floor(run.distance/240)%3;
     if (run.zone!==zone) {run.zone=zone;emit('zone')}
     moveSled(dt);
+    const bridge=run.skyway;
+    if(bridge) {
+      const up=smooth((run.distance-bridge.rise)/(bridge.start-bridge.rise));
+      run.level=3.65*up*smooth((bridge.end-run.distance)/12);
+      if (run.distance>=bridge.end) {run.skyway=null;run.level=0}
+    }
+    run.santaGap=Math.min(13,Math.max(5.5,run.santaGap+dt*(run.rush>0?1.4:-.31)));
     for (const item of run.objects) check(item);
     while (run.rows.length && run.rows[0].at<run.distance-.55) {
       const cleared=run.rows.shift();
+      if (bridge && cleared.at>=bridge.start && cleared.at<bridge.end) continue;
       if (cleared.kind==='ramp'||cleared.kind==='fork'||run.immune>0) continue;
       run.streak++;
       const before=run.multiplier;
@@ -243,6 +294,8 @@ function createRun(emit = () => {}, random = Math.random, gold = false) {
     run.objects=run.objects.filter(o=>o.at>run.distance-3.5 && !o.gone);
     generate();
   }
+  add('present',0,5,.94);
+  add('present',0,10,.94);
   ramp(14,0,0,18);
   generate();
   return run;

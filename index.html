@@ -69,7 +69,7 @@ header{top:max(22px,env(safe-area-inset-top));left:5%;right:5%}.logo{font-size:1
 @media(max-height:540px) and (orientation:landscape){header{top:14px}.logo{font-size:1.55rem}.round,.glass{height:39px;font-size:.9rem}.round{width:39px}.red{height:40px;font-size:.95rem;padding:0 16px}.bottom{bottom:16px}#guide{margin-top:5%;font-size:.9rem}.copy{top:45%}h1{font-size:min(9.2vw,18vh)}.script{width:min(75%,65vh)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="run.css?v=4">
+<link rel="stylesheet" href="run.css?v=5">
 </head>
 <body>
 <main id="world" aria-label="Flurry interactive Christmas card">
@@ -124,7 +124,15 @@ header{top:max(22px,env(safe-area-inset-top));left:5%;right:5%}.logo{font-size:1
       <button class="round" id="pause" aria-label="Pause game" title="Pause game"><svg class="icon" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
     </div>
   </div>
+  <div id="pursuit" class="waiting" aria-label="Santa's chase camera">
+    <div id="mirror"></div>
+    <span>Santa <strong id="gap">10 m</strong></span>
+  </div>
   <div id="bonuses">
+    <div id="giftCount" title="Five gifts restore a missing heart">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="11" width="22" height="15" rx="2" fill="#ff3655"/><rect x="1" y="8" width="26" height="6" rx="1.5" fill="#ff6784"/><path d="M14 26V8c-10 0-10-8-5-6 3 1 5 6 5 6s2-5 5-6c5-2 5 6-5 6" fill="none" stroke="#ffda60" stroke-width="3"/></svg>
+      <span id="presents">0</span>
+    </div>
     <div class="ringGoal" title="Fly through 3 hoops in one run for the golden sled"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="17" r="12" fill="none" stroke="#ff9d23" stroke-width="5"/><circle cx="16" cy="17" r="12" fill="none" stroke="#ffe881" stroke-width="2.4"/><path fill="#fff3a8" d="M16 0l2 4 5 .8-3.5 3.4.9 4.8-4.4-2-4.4 2 .9-4.8L9 4.8l5-.8Z"/></svg><span id="ringCount">0/3</span></div>
     <div id="power"></div>
   </div>
@@ -139,8 +147,14 @@ header{top:max(22px,env(safe-area-inset-top));left:5%;right:5%}.logo{font-size:1
   <h2 id="resultTitle">Paused</h2>
   <p id="record"></p>
   <div class="runPoints"><strong id="pointsResult"></strong><span id="topResult"></span></div>
-  <div class="result"><div><strong id="score"></strong>Distance</div><div><strong id="haul"></strong>Stars</div><div><strong id="best"></strong>Best</div></div>
+  <div class="result"><div><strong id="score"></strong>Distance</div><div><strong id="haul"></strong>Stars</div><div><strong id="presentsResult"></strong>Gifts</div><div><strong id="best"></strong>Best</div></div>
   <p id="mission"></p>
+  <div id="garage">
+    <div><strong>Sled color</strong><span id="collection"></span></div>
+    <div id="paints" role="group" aria-label="Choose a sled color">
+      <button id="paint0"></button><button id="paint1"></button><button id="paint2"></button><button id="paint3"></button><button id="paint4"></button>
+    </div>
+  </div>
   <p id="controls"></p>
   <button class="red" id="again">Resume</button>
   <button class="secondary" id="home">Back to card</button>
@@ -159,8 +173,8 @@ header{top:max(22px,env(safe-area-inset-top));left:5%;right:5%}.logo{font-size:1
 <script src="three.min.js"></script>
 <script src="village.js"></script>
 <script src="pip.js?v=3"></script>
-<script src="run.js?v=4"></script>
-<script src="trail.js?v=4"></script>
-<script src="game.js?v=4"></script>
+<script src="run.js?v=5"></script>
+<script src="trail.js?v=5"></script>
+<script src="game.js?v=5"></script>
 <script src="flurry.js?v=3"></script>
 </body></html>

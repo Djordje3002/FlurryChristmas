@@ -1,6 +1,6 @@
 <h1 align="center">Flurry Christmas</h1>
 
-<p align="center">Take Pip sledding in Starfall Run, then send a snowy Christmas card to a friend.</p>
+<p align="center">Outrun Santa, fly over the village and collect presents. Then send a snowy Christmas card to a friend.</p>
 
 <p align="center"><a href="https://djordje3002.github.io/FlurryChristmas/"><strong>Meet Pip ↗</strong></a> &nbsp; · &nbsp; Three.js · Canvas · Character animation</p>
 
@@ -10,7 +10,7 @@
 
 ## Play Starfall Run
 
-Choose **Start game** to send Pip down the mountain in his current outfit. Follow the stars to find the open lane. Jump over logs, duck under candy-striped gates and steer around stacks of gifts. Gather 15 stars to trigger **Star rush** and break through obstacles for five seconds.
+Choose **Start game** to send Pip down the mountain in his current outfit. Follow the stars to find the open lane. Pip backflips over logs, ducks under candy-striped gates and dodges timber crates. Watch Santa's sleigh close in through the rear-view mirror. If Pip loses his last heart, Santa catches him. Gather 15 stars to trigger **Star rush** and break through obstacles for five seconds.
 
 | Action | Keyboard | Touch | Mouse |
 | --- | --- | --- | --- |
@@ -20,9 +20,23 @@ Choose **Start game** to send Pip down the mountain in his current outfit. Follo
 | Duck | ↓ or S | Swipe down | Right-click |
 | Pause | Esc or P | Pause button | Pause button |
 
+### Take the high road
+
+Follow a turquoise ramp. While Pip is in the air, press jump again for a spin that opens a raised ice bridge. Collect purple presents on the bridge and slide back onto the lower trail at the end. Skip the spin to stay on the regular route.
+
+Each present adds 100 points before the multiplier and opens a little more space between Pip and Santa. Every fifth present in a run restores one missing heart. Gifts also count across runs in the same browser. Choose a sled color from the pause or results screen.
+
+| Finish | How to unlock |
+| --- | --- |
+| Cherry | Available from the start |
+| Mint | 5 presents in total |
+| Ice blue | 12 presents in total |
+| Berry | 25 presents in total |
+| Gold | Fly through three rings in one run |
+
 ### Earn the golden sled
 
-Ride up a turquoise ramp and steer through the floating gold ring. Catch **three rings in a single run** to turn Pip’s sled gold for this and future runs in your browser. Later rings sit one lane over, so steer during the flight. Tap jump while airborne for a 360° spin, then land it for 150 points. Each hoop earns 250 points.
+Ride up a turquoise ramp and steer through the floating gold ring. Catch **three rings in a single run** to turn Pip’s sled gold for this and future runs in your browser. Later rings sit one lane over, so steer during the flight. Press jump while airborne for a 360° spin, then land it for 150 points. Each hoop earns 250 points.
 
 At a fork, take the blue shield on the left to absorb a hit or the pink magnet on the right to pull stars from all lanes for seven seconds. Watch for rolling snowballs and follow the open lane. The scenery changes every 240 metres between Snowbell Village, Crystal Pass and Peppermint Woods.
 
@@ -32,7 +46,7 @@ Clear three obstacles in a row to raise your points multiplier by one, up to **5
 
 [![Top-down guide to the first four obstacles. Jump, duck, steer left, then return to the centre.](docs/first-four.svg)](https://djordje3002.github.io/FlurryChristmas/)
 
-Read each panel from the bottom up. The first log and gate span all three lanes. At the first pair of gifts, steer left. Return to the centre for the second pair. Take the next ramp, then watch for the first snowball slalom. The [course generator](run.js) varies later patterns and marks a route with stars.
+Read each panel from the bottom up. The first log and gate span all three lanes. On the lower route, steer left at the first pair of crates. Return to the centre for the second pair. Take the next ramp, then watch for the first snowball slalom. The [course generator](run.js) varies later patterns and marks a route with stars.
 
 The sled speeds up as you go. You have three hearts, and your longest distance stays in your browser. Pause to return to the card, or choose **Play again** at the end. The sled game requires WebGL 2.
 

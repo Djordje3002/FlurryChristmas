@@ -18,6 +18,34 @@ assert.equal(stopped.rings,1);
 const finish=stopped.distance;
 advance(stopped,1);
 assert.equal(stopped.distance,finish);
+assert.ok(stopped.caught>0 && stopped.santaGap===0);
+assert.ok(stopped.presents>=2);
+
+// Taking the bonus route lifts Pip above the same two ground obstacles.
+// Landing on a normal jump must reset the automatic backflip.
+const lower=createRun(()=>{},random);
+const upper=createRun(()=>{},random);
+advance(lower,3.6);advance(upper,3.6);
+assert.ok(upper.flight && lower.flight);
+upper.jump();
+assert.ok(upper.skyway && !lower.skyway);
+while(upper.distance<50){upper.step(dt);lower.step(dt)}
+assert.equal(upper.level,3.65);
+assert.equal(upper.hearts,3);
+assert.equal(lower.hearts,2);
+assert.ok(upper.presents>lower.presents && upper.santaGap>lower.santaGap);
+upper.jump();advance(upper,.46);
+assert.ok(Math.abs(upper.flip-.5)<.02);
+advance(upper,.51);
+assert.equal(upper.flip,0);
+while(upper.distance<115)upper.step(dt);
+assert.equal(upper.level,0);
+assert.equal(upper.skyway,null);
+const healed=createRun(()=>{},random);
+healed.hearts=2;healed.presents=4;
+advance(healed,2.7);
+assert.equal(healed.hearts,3);
+assert.equal(healed.presents,5);
 
 // An aerial tap must only score once, on landing. Missing a hoop is safe.
 const trick=createRun(()=>{},random);
@@ -61,9 +89,12 @@ for(let attempt=0;attempt<12;attempt++) {
     assert.ok(ahead);
     const time=(ahead.at-game.distance)/game.speed;
     const cue=['gate','log'].includes(ahead.kind) ? .82 : ahead.kind==='ball' ? .9 : 1.04;
-    if (game.flight) {
+    if (game.skyway && !game.flight) {
+      const present=game.objects.find(o=>o.upper && o.at>game.distance);
+      if(present)game.steer(present.lane);
+    } else if (game.flight) {
       game.steer(game.flight.end);
-      if(!game.spin && game.distance-game.flight.at>2)game.jump();
+      if(attempt%2===0 && !game.spin && game.distance-game.flight.at>2)game.jump();
     } else if (time>0 && time<cue-reaction && game.time>=steerAfter && ahead.at!==acted) {
       if(ahead.kind==='log')game.jump();
       else if(ahead.kind==='gate')game.duck();
@@ -83,9 +114,10 @@ for(let attempt=0;attempt<12;attempt++) {
   assert.ok(game.distance>2000);
   assert.equal(game.multiplier,5);
   assert.equal(events.unlock,1);
-  assert.ok(game.gold && game.rings>=3 && events.zone>=8 && game.tricks>=3);
+  assert.ok(game.gold && game.rings>=3 && events.zone>=8);
+  if(attempt%2===0)assert.ok(game.tricks>=3 && events.skyway && game.presents>=12);
   assert.ok(events.rush && events.star && events.smash && events.jump && events.duck);
 }
 const replay=createRun(()=>{},random,true);
 assert.ok(replay.gold && !replay.points && !replay.magnet && !replay.shield);
-console.log('Passed 12 high-speed courses, flight, trick, power, scoring and replay checks.');
+console.log('Passed 12 high-speed courses, presents, bridges, pursuit, backflips, scoring and replay checks.');
