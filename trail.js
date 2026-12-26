@@ -49,7 +49,7 @@ function makeTrail(pip, sky, canvas) {
     temp.updateMatrix();
     mesh.setMatrixAt(mesh.count++,temp.matrix);
   }
-  batch('fir', 125, model((box, ball, put) => {
+  batch('fir', 238, model((box, ball, put) => {
     box(bark,0,.62,0,.42,1.3,.42);
     for (let i=0;i<4;i++) {
       const r=1.68-i*.297, y=1.48+i*1.09, h=2.35-i*.12;
@@ -57,13 +57,13 @@ function makeTrail(pip, sky, canvas) {
       put(new T.ConeGeometry(r*.99,h*.95,10),i%2 ? snow : 0xdceeff,0,y+.29,0);
     }
   }));
-  batch('lights', 35, model((box, ball) => {
+  batch('lights', 46, model((box, ball) => {
     for(let i=0;i<22;i++){
       const a=i*1.89, r=1.59-i*.048;
       ball([0xffbc2b,0xff5260,0xffed97,0x54fff3][i%4], Math.sin(a)*r,.7+i*.19,Math.cos(a)*r,.095);
     }
   }),bright);
-  batch('house', 16, model((box,ball) => {
+  batch('house', 22, model((box,ball) => {
     box(0x91413c,0,1.45,0,5,3.1,3.8);
     for(let i=0;i<7;i++) box(bark,0,.38*i+.24,0,5.04,.055,3.84);
     box(0xab5641,0,3.04,0,3.48,3.48,3.77,Math.PI/4);
@@ -85,12 +85,12 @@ function makeTrail(pip, sky, canvas) {
     box(0x9a5050,1.68,4.63,-.9,.55,1.93,.59);
     box(snow,1.68,5.6,-.9,.72,.21,.72);
   }));
-  batch('post', 70, model((box,ball) => {
+  batch('post', 88, model((box,ball) => {
     box(snow,0,.53,0,.19,1.26,.19);
     for(let i=0;i<3;i++)box(red,0,i*.36+.18,0,.20,.19,.20);
     ball(gold,0,1.24,0,.156);
   }));
-  batch('lamp', 28, model((box,ball,put) => {
+  batch('lamp', 32, model((box,ball,put) => {
     box(0x372e52,0,1.69,0,.14,3.45,.14);
     box(0x263152,0,3.25,0,.58,.15,.58);
     box(0xffdc70,0,3.62,0,.42,.68,.42);
@@ -458,7 +458,7 @@ function makeTrail(pip, sky, canvas) {
       }
     }),bright);
   }
-  batch('crystal', 32, model((box,ball,put)=>{
+  batch('crystal', 44, model((box,ball,put)=>{
     for(let i=-1;i<=1;i++){
       const c=[0x45aae7,0x8787ff,0x4ee4ec][i+1],h=i?2.5:4.2;
       put(new T.CylinderGeometry(.47,.77,h,5),c,i*.75,h/2,0,0,.12*i,-i*.36);
@@ -476,7 +476,7 @@ function makeTrail(pip, sky, canvas) {
       }
     }
   }));
-  batch('cane', 32, model((box,ball,put)=>{
+  batch('cane', 44, model((box,ball,put)=>{
     for(let i=0;i<12;i++)put(new T.CylinderGeometry(.245,.245,.31,10),i%2?snow:red,0,.16+i*.31,0);
     for(let i=0;i<10;i++){
       put(new T.TorusGeometry(.85,.244,8,5,Math.PI/10),i%2?snow:red,-.85,3.71,0,0,0,i*Math.PI/10);
@@ -529,14 +529,13 @@ function makeTrail(pip, sky, canvas) {
   });
   ice.wrapT=T.RepeatWrapping;
   ice.anisotropy=4;
-  const road=new T.PlaneGeometry(lane*3,116,1,116);
+  const road=new T.PlaneGeometry(lane*3,200,1,200);
   road.rotateX(-Math.PI/2);
   const piste=new T.Mesh(road,new T.MeshBasicMaterial({map:ice}));
-  piste.position.z=-42;
   piste.frustumCulled=false;
   scene.add(piste);
-  const ground=new T.Mesh(new T.PlaneGeometry(215,120), new T.MeshBasicMaterial({color:0xb8d6f3}));
-  ground.rotation.x=-Math.PI/2;ground.position.set(0,-.036,-42);scene.add(ground);
+  const ground=new T.Mesh(new T.PlaneGeometry(215,215), new T.MeshBasicMaterial({color:0xb8d6f3}));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-.036;scene.add(ground);
 
   const iceMap=texture(512,512,(c,w,h)=>{
     const g=c.createLinearGradient(0,0,w,0);
@@ -588,7 +587,7 @@ function makeTrail(pip, sky, canvas) {
   });
   const translucent = (color,opacity) => new T.MeshBasicMaterial({map:blur,color,opacity,transparent:true,depthWrite:false});
   const blob=new T.PlaneGeometry(1,1);blob.rotateX(-Math.PI/2);
-  batch('shade',200,blob,translucent(0x476aa7,.49));
+  batch('shade',256,blob,translucent(0x476aa7,.49));
   batch('light',120,new T.PlaneGeometry(1,1),translucent(0xffc756,.52));
   const sleighShade=new T.Mesh(blob,translucent(0x263968,.7));
   sleighShade.scale.set(3.7,1,4.7);
@@ -751,14 +750,21 @@ function makeTrail(pip, sky, canvas) {
     const bend=z=>curve(z+d)-curve(d);
     const pos=road.attributes.position,uv=road.attributes.uv;
     for(let j=0;j<pos.count;j++){
-      const z=42-pos.getZ(j);
+      const z=-pos.getZ(j);
       pos.setX(j,bend(z)+(j%2?1:-1)*lane*1.5);
       uv.setY(j,(d+z)/9);
     }
     pos.needsUpdate=true;uv.needsUpdate=true;
     drawBridge(way,d,bend);
-    // Rows wrap behind the camera. Every obstacle uses the same bend as its lane.
-    for(let j=-3;j<22;j++){
+    // Extend the village into the part of the road the orbit reveals,
+    // then retire the rows behind the chase camera as the run begins.
+    const first=-3-Math.round(18*ease(face,.03,.60));
+    const last=22-Math.round(18*ease(face,.40,.97));
+    if(face>.2)for(let i=-19;i<=19;i++){
+      const tall=2.2+.96*Math.cos(i*1.37)+.73*Math.sin(i*3.41);
+      place('fir',i*3.1,0,54+6*Math.sin(i*2.23),tall);
+    }
+    for(let j=first;j<last;j++){
       if(j===1 && !close)for(const mesh of batchList)rearCounts.set(mesh,mesh.count);
       const k=Math.floor(d/4)+j,z=k*4-d,b=bend(z);
       const zone=Math.floor(Math.max(0,k*4)/240)%3;
@@ -781,7 +787,7 @@ function makeTrail(pip, sky, canvas) {
         }else if(zone===2 && k%2===0){
           place('cane',b+s*6.72,0,-z,1+a*.19,s>0?0:Math.PI);
         }else if(n%5===0 && zone!==1){
-          place('house',b+s*9.1,0,-z,1.15,-s*.63);
+          place('house',b+s*9.1,0,-z,1.15,z<-5?s*.63+Math.PI:-s*.63);
         }else if((n+1)%5!==0){
           tree(b+s*(6.75+.85*a),z,.97+a*.36,n%2===0);
         }

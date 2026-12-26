@@ -187,7 +187,7 @@
 @media(max-height:600px){#garage{margin:10px 0}}
 
 #raceHud .raceStats,#raceHud .tally,#bonuses {transition:opacity .24s ease}
-#race.cinematic :is(.raceStats,.tally,#bonuses) {opacity:0}
+#race.cinematic :is(.raceStats,.tally,#bonuses) {opacity:0;transition:none}
 #race.cinematic #callout {top:8%}
 #race.incoming #help {background:#a31737;color:#fff7df;border-color:#ffcca6}
 #race.incoming #callout {text-shadow:0 .07em #de253e,0 .13em #781826,0 .15em .38em #510728b3}
