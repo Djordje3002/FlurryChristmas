@@ -1,8 +1,14 @@
-# Flurry Christmas ☃️
+<h1 align="center">Flurry Christmas</h1>
 
-[**Open the interactive Christmas card**](https://djordje3002.github.io/FlurryChristmas/)
+<p align="center">Guide Pip through a snowy village and turn the scene into a Christmas card you can share.</p>
 
-Meet Pip, a snowman who follows your cursor across a snowy village. He turns to look at you, leaves tracks, and kicks up little puffs of snow as he moves. His scarf, hat and mittens react to each change of direction.
+<p align="center"><a href="https://djordje3002.github.io/FlurryChristmas/"><strong>Meet Pip ↗</strong></a> &nbsp; · &nbsp; Three.js · Canvas · Character animation</p>
+
+[![Pip’s controls. Move to guide the snowman, tap to jump, then choose Make a card to share a greeting.](docs/pip-controls.svg)](https://djordje3002.github.io/FlurryChristmas/)
+
+## Watch the scarf
+
+Move quickly across the snow, then reverse direction. Pip turns to follow you while his scarf, hat and mittens catch up. Tap to jump, look for the trail of footprints and switch to night to see the village lights.
 
 ## Play with Pip
 
@@ -38,3 +44,5 @@ The scene respects reduced motion settings. Sound starts muted. Browsers without
 ## Credits
 
 Three.js r188 and Fredoka are bundled locally. See [NOTICES.txt](NOTICES.txt) for the MIT and SIL Open Font licenses.
+
+[Meet Pip ↗](https://djordje3002.github.io/FlurryChristmas/) · [More interactive projects](https://github.com/Djordje3002#03--creative-development--3d)
