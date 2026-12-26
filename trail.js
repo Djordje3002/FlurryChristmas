@@ -41,10 +41,10 @@ function makeTrail(pip, sky, canvas) {
     scene.add(mesh);
     batches[name] = mesh;
   }
-  function place(name,x,y,z,scale=1,rot=0,roll=0) {
+  function place(name,x,y,z,scale=1,rot=0,roll=0,pitch=0) {
     const mesh = batches[name];
     temp.position.set(x,y,z);
-    temp.rotation.set(0,rot,roll);
+    temp.rotation.set(pitch,rot,roll);
     temp.scale.setScalar(scale);
     temp.updateMatrix();
     mesh.setMatrixAt(mesh.count++,temp.matrix);
@@ -144,6 +144,98 @@ function makeTrail(pip, sky, canvas) {
     for(const s of [-1,1])put(new T.ExtrudeGeometry(starShape,{depth:.006,bevelEnabled:false}),0xffe52f,0,0,s*.122);
   }));
 
+  // Gold hoops and blue take-off ramps are optional bonus routes.
+  batch('ramp', 4, model((box,ball,put)=>{
+    box(0x064e79,0,.22,1.12,2.38,.45,2.23);
+    box(0x10b8d6,0,.31,1.6,2.46,.12,3.26,0,.20);
+    for(const s of [-1,1]){
+      box(gold,s*1.16,.41,1.6,.11,.13,3.28,0,.20);
+      for(let i=0;i<3;i++){
+        box(snow,s*.345,.595-i*.154,.94+i*.77,.88,.064,.25,0,.20,-s*.54);
+      }
+    }
+
+  }));
+  batch('ring', 4, model((box,ball,put)=>{
+    put(new T.TorusGeometry(1.54,.144,8,48),0xff9427,0,0,0);
+    put(new T.TorusGeometry(1.54,.082,8,48),0xffed65,0,0,.106);
+    put(new T.TorusGeometry(1.76,.029,6,48),0xffd457,0,0,0);
+    for(let i=0;i<12;i++){
+      const a=i*TAU/12;
+      ball(0xfff8c5,1.54*Math.sin(a),1.54*Math.cos(a),.17,.102);
+    }
+    const jewel = new T.ExtrudeGeometry(starShape,{depth:.08,bevelEnabled:false});
+    jewel.scale(.86,.86,.86);
+    put(jewel,0xffe547,0,1.65,.21);
+  }),bright);
+  batch('ball', 16, model((box,ball,put)=>{
+    put(new T.SphereGeometry(1.085,26,20),0xdbf1ff,0,0,0);
+    for(let i=0;i<23;i++){
+      const a=i*2.4,h=i/12-.91,r=Math.sqrt(1-h*h);
+      ball(i%3?snow:0x9dcef4,r*Math.cos(a),h,r*Math.sin(a),.115+.085*(i%2));
+    }
+    for(let i=-1;i<=1;i++)
+      put(new T.TorusGeometry(1.087,.059,6,28),i?0x88b8f0:0x5483d9,0,0,0,0,Math.PI/2+i*.28,.35);
+  }));
+  for(const kind of ['shield','magnet']){
+    batch(kind, 4, model((box,ball,put)=>{
+      const shield=kind==='shield',c=shield?0x008be0:0xb41663;
+      put(new T.CylinderGeometry(.78,.78,.22,28),c,0,0,0,Math.PI/2);
+      put(new T.TorusGeometry(.76,.062,8,36),shield?0x75faff:0xff95c9,0,0,.12);
+      if(shield){
+        const crest = new T.Shape();
+        for(const [i,p] of [[0,.5],[-.44,.33],[-.38,-.2],[0,-.52],[.38,-.2],[.44,.33]].entries()){
+          crest[i?'lineTo':'moveTo'](...p);
+        }
+        crest.closePath();
+        put(new T.ExtrudeGeometry(crest,{depth:.04,bevelEnabled:false}),snow,0,0,.14);
+        box(c,0,.04,.195,.115,.54,.04);
+        box(c,0,.04,.195,.49,.115,.04);
+      } else {
+        put(new T.TorusGeometry(.318,.117,8,18,Math.PI),snow,0,-.066,.19,0,0,Math.PI);
+        for(const s of [-1,1]){
+          box(snow,s*.318,.112,.19,.23,.37,.19);
+          box(0xffd24e,s*.318,.408,.19,.23,.167,.19);
+        }
+      }
+    }),bright);
+  }
+  batch('crystal', 32, model((box,ball,put)=>{
+    for(let i=-1;i<=1;i++){
+      const c=[0x45aae7,0x8787ff,0x4ee4ec][i+1],h=i?2.5:4.2;
+      put(new T.CylinderGeometry(.47,.77,h,5),c,i*.75,h/2,0,0,.12*i,-i*.36);
+      put(new T.ConeGeometry(.47,1.38,5),0xbffaff,i*1.42,h+.5,0,0,.12*i,-i*.36);
+    }
+  }));
+  batch('iceArch', 10, model((box,ball,put)=>{
+    for(const s of [-1,1]){
+      put(new T.CylinderGeometry(.44,.72,5.28,6),0x658fde,s*5.08,2.4,0);
+      box(0x81e2ff,s*2.65,5.96,0,6.3,.74,.94,s*-.45);
+      box(0xc6fbff,s*2.65,6.36,0,6.3,.19,.99,s*-.45);
+      for(let i=1;i<=9;i++){
+        const x=i*.49;
+        put(new T.ConeGeometry(.21,.68+(i%3)*.3,5),0xd0faff,s*x,6.52-x*.49,0,0,0,Math.PI);
+      }
+    }
+  }));
+  batch('cane', 32, model((box,ball,put)=>{
+    for(let i=0;i<12;i++)put(new T.CylinderGeometry(.245,.245,.31,10),i%2?snow:red,0,.16+i*.31,0);
+    for(let i=0;i<10;i++){
+      put(new T.TorusGeometry(.85,.244,8,5,Math.PI/10),i%2?snow:red,-.85,3.71,0,0,0,i*Math.PI/10);
+    }
+    ball(gold,-1.7,3.62,0,.275);
+    for(const s of [-1,1])put(new T.TorusGeometry(.345,.135,6,16),0x00886d,.33*s,2.66,.26,0,s*.14);
+    ball(gold,0,2.66,.43,.235);
+  }));
+  batch('garland', 9, model((box,ball)=>{
+    for(let i=-11;i<=11;i++){
+      const x=i*.447,y=4.78+.047*x*x;
+      box(0x134558,x,y,0,.51,.064,.08,x*.09);
+      ball([0xff4664,0xffef91,0x6ffee4][(i+12)%3],x,y-.14,0,.123);
+    }
+    for(const s of [-1,1])box(0x183d50,s*5.08,3,0,.14,6,.14);
+  }),bright);
+
   // Snow lane markings and fine packed powder share one repeating texture.
   function texture(width,height,paint){
     const c=document.createElement('canvas');
@@ -195,8 +287,8 @@ function makeTrail(pip, sky, canvas) {
   });
   const translucent = (color,opacity) => new T.MeshBasicMaterial({map:blur,color,opacity,transparent:true,depthWrite:false});
   const blob=new T.PlaneGeometry(1,1);blob.rotateX(-Math.PI/2);
-  batch('shade',165,blob,translucent(0x476aa7,.49));
-  batch('light',80,new T.PlaneGeometry(1,1),translucent(0xffc756,.52));
+  batch('shade',200,blob,translucent(0x476aa7,.49));
+  batch('light',120,new T.PlaneGeometry(1,1),translucent(0xffc756,.52));
   const sledShadow=new T.Mesh(blob,translucent(0x31508c,.8));
   scene.add(sledShadow);
   const sled=new T.Group();
@@ -210,17 +302,35 @@ function makeTrail(pip, sky, canvas) {
     for(let j=-2;j<=2;j++)box(0xc53823,j*.24,.335,0,.217,.142,1.84);
     box(0xffbd4d,0,.34,.91,1.22,.158,.096);
   });
-  sled.add(new T.Mesh(wood,lit));scene.add(sled);
+  const deck=new T.Mesh(wood,lit);
+  const golden = new T.MeshStandardMaterial({color:0xffbc28,metalness:.29,roughness:.27,emissive:0x823a01});
+  const trim = new T.Mesh(model((box,ball,put)=>{
+    for(const s of [-1,1]){
+      box(0xfff294,s*.601,.416,0,.07,.079,1.94);
+      box(0x8a4718,s*.483,.431,0,.042,.035,1.78);
+      ball(0xfff1aa,s*.536,.46,.91,.078);
+    }
+    box(0xffde5a,0,.425,.9,1.26,.074,.096);
+    const pin = new T.ExtrudeGeometry(starShape,{depth:.08,bevelEnabled:false});
+    pin.scale(.44,.44,.44);
+    put(pin,0xffed9b,0,.43,.97);
+  }),bright);
+  sled.add(deck,trim);scene.add(sled);
   const halo = new T.Mesh(new T.SphereGeometry(1.48,28,20),translucent(0xffcd28,.23));
   halo.material.map=null;
   halo.position.y=1.16;
   const ring=new T.Mesh(new T.TorusGeometry(1.39,.026,8,42),new T.MeshBasicMaterial({color:0xffde43}));
   ring.position.y=1.17;ring.rotation.x=.25;
-  sled.add(halo,ring);
+  const bubble = new T.Mesh(new T.SphereGeometry(1.48,28,20),
+    new T.MeshBasicMaterial({color:0x44dbff,transparent:true,depthWrite:false,opacity:.14}));
+  bubble.position.y=1.16;
+  const band=new T.Mesh(new T.TorusGeometry(1.44,.022,6,40),new T.MeshBasicMaterial({color:0xa4faff}));
+  band.position.y=1.16;
+  sled.add(halo,ring,bubble,band);
   const flakes=new T.SphereGeometry(.041,5,4);
   batch('dust',100,flakes,new T.MeshBasicMaterial({color:0xffffff}));
   const sparks=model((box,ball,put)=>put(new T.ExtrudeGeometry(starShape,{depth:.08,bevelEnabled:false}),0xffcf27,0,0,0));
-  batch('sparks',160,sparks,bright);
+  batch('sparks',300,sparks,bright);
 
   let width,height,day,camScale,camX=0,ratio,fx=[],introScale=1;
   function resize(w,h,light){
@@ -281,7 +391,7 @@ function makeTrail(pip, sky, canvas) {
   }
 
   function enter(){
-    fx=[];camX=0;
+    fx=[];camX=0;cam.fov=55;cam.updateProjectionMatrix();
     sled.add(root);
     root.position.set(0,1.245,0);
   }
@@ -290,6 +400,7 @@ function makeTrail(pip, sky, canvas) {
     fx=[];
   }
   function burst(run,event){
+    if(fx.length>175)fx.splice(0,fx.length-175);
     const count=event==='rush'?34:event==='star'?7:18;
     for(let i=0;i<count;i++) {
       const a=Math.random()*TAU, speed=2+Math.random()*4;
@@ -301,6 +412,7 @@ function makeTrail(pip, sky, canvas) {
   function draw(run,dt,reduced){
     for(const mesh of Object.values(batches))mesh.count=0;
     const d=run.distance, t=run.time, rush=run.rush>0;
+    const flight=run.flight;
     const curve=z=>reduced ? 0 : (Math.sin(z/31)*4.5 + Math.sin(z/57)*4.9);
     const bend=z=>curve(z+d)-curve(d);
     const pos=road.attributes.position,uv=road.attributes.uv;
@@ -313,6 +425,8 @@ function makeTrail(pip, sky, canvas) {
     // Rows wrap behind the camera. Every obstacle uses the same bend as its lane.
     for(let j=-3;j<22;j++){
       const k=Math.floor(d/4)+j,z=k*4-d,b=bend(z);
+      const zone=Math.floor(Math.max(0,k*4)/240)%3;
+      if(k%4===0 && zone && z> -4)place(zone===1?'iceArch':'garland',b,0,-z);
       for(const s of [-1,1]){
         place('post',b+s*4.18,0,-z);
         if(k%3===0){
@@ -325,7 +439,12 @@ function makeTrail(pip, sky, canvas) {
           place('shade',x,.02,-depth,scale*4.7);
           if(lit)place('lights',x,0,-depth,scale);
         };
-        if(n%5===0){
+        if(zone===1 && k%2===0){
+          place('crystal',b+s*7.65,0,-z,1.23+.31*a,a);
+          place('light',b+s*7,1.75,-z+.6,3.41);
+        }else if(zone===2 && k%2===0){
+          place('cane',b+s*6.72,0,-z,1+a*.19,s>0?0:Math.PI);
+        }else if(n%5===0 && zone!==1){
           place('house',b+s*9.1,0,-z,1.15,-s*.63);
         }else if((n+1)%5!==0){
           tree(b+s*(6.75+.85*a),z,.97+a*.36,n%2===0);
@@ -336,11 +455,26 @@ function makeTrail(pip, sky, canvas) {
     }
 
     for(const item of run.objects){
-      const z=item.at-d;
-      if(z > 84 || z < -.73)continue;
-      const x=bend(z)+lane*item.lane;
-      if(item.kind==='star'){
-        const y=item.y+.09*Math.sin(t*4+item.at);
+      const z=(item.at-d)*(item.kind==='ball'?1.34:1);
+      if(z > 84 || z < (item.kind==='ramp'?-3.45:-.73))continue;
+      let x=bend(z)+lane*item.lane;
+      if(item.kind==='ramp'){
+        place('ramp',x,0,-z);
+      }else if(item.kind==='ring'){
+        place('ring',x,item.y,-z,1,0,reduced?0:t*.68);
+      }else if(item.kind==='shield' || item.kind==='magnet'){
+        place(item.kind,x,item.y+.1*Math.sin(t*4),-z,1,.26*Math.sin(t*2));
+        place('shade',x,.012,-z,1.55);
+      }else if(item.kind==='ball'){
+        place('ball',x,1.12+.035*Math.sin(z),-z,1,0,.08,z*-.79);
+        place('shade',x,.02,-z,2.7);
+      }else if(item.kind==='star'){
+        let y=item.y+.09*Math.sin(t*4+item.at);
+        if (run.magnet>0 || rush) {
+          const pull=Math.max(0,Math.min(1,(8-z)/7));
+          x+=(run.x*lane-x)*pull*pull;
+          y+=(run.height+.82-y)*pull*pull;
+        }
         place('star',x,y,-z,1,Math.sin(t*3+item.at*.28)*.92,.11*Math.sin(t*4));
         place('light',x,y,-z-.15,1.85);
         place('shade',x,.012,-z,1.08);
@@ -358,11 +492,18 @@ function makeTrail(pip, sky, canvas) {
     const bump=reduced ? 0 : .021*Math.sin(d*2);
     const duck=run.crouch;
     const tilt=run.immune>1.28&&!reduced ? Math.sin((run.immune-1.28)*31)*.18 : 0;
+    const u=flight?(d-flight.at)/flight.length:0;
+    const twist=reduced?0:TAU*run.spin;
     sled.position.set(riderX,height+bump,0);
-    sled.rotation.set(height*.057,-sway*.20,-sway*.15+tilt);
+    sled.rotation.set(flight ? .27*(1-2*u):height*.057,-sway*.20+twist,-sway*.15+tilt);
+    trim.visible=run.gold;
+    deck.material=run.gold?golden:lit;
+    bubble.visible=band.visible=run.shield&&!rush;
+    band.rotation.x=.32*Math.sin(t*3);
+    band.rotation.y=.18*Math.sin(t*2);
     sledShadow.position.set(riderX,.035,0);
     sledShadow.scale.set(2.36+height*.35,1,3.21);
-    sledShadow.material.opacity=.84-height*.28;
+    sledShadow.material.opacity=Math.max(.12,.84-height*.21);
     root.position.y=.365+.875*(1-duck*.66);
     root.scale.set(.365,.365*(1-duck*.66),.365);
     pip.draw(t,-sway*.9,.06,-sway,.34,Math.min(1,height)+face*.65, Math.PI*(1-face),day,0,0,true);
@@ -373,8 +514,8 @@ function makeTrail(pip, sky, canvas) {
       for(let j=0;j<64;j++){
         const u=(j*.127+t*1.9)%1, s=j%2?1:-1;
         const x=riderX+s*(.44+u*(.54+.33*Math.sin(j*24.6)));
-        if(height<.1 || rush)place(rush?'sparks':'dust',x,height+.1+Math.sin(u*Math.PI)*(.27+.16*Math.sin(j)),.58+u*2,
-          rush?.21*(1-u):1.58*(1-u),j+t);
+        if(height<.1 || rush || flight || run.gold)place(rush||run.gold||flight?'sparks':'dust',x,height+.1+Math.sin(u*Math.PI)*(.27+.16*Math.sin(j)),.58+u*2,
+          rush||run.gold||flight ? .19*(1-u):1.58*(1-u),j+t);
       }
       for(const p of fx){
         p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=12*dt;p.life-=dt;
@@ -388,9 +529,9 @@ function makeTrail(pip, sky, canvas) {
     camX+=(riderX*follow-camX)*(1-Math.exp(-dt*9));
     introScale=1-face*.21;
     const dist=camScale*introScale;
-    cam.position.set(camX,(3.95+.21*height)*dist,6.4*dist);
+    cam.position.set(camX,3.95*dist+.59*height,6.4*dist+.16*height);
     cam.rotation.set(-.218-.032*face,0,0);
-    const fov=55+(rush&&!reduced?6:0);
+    const fov=55+(!reduced?(rush?6:flight?4:0):0);
     cam.fov+=(fov-cam.fov)*(1-Math.exp(-dt*5));
     cam.updateProjectionMatrix();
     renderer.render(scene,cam);

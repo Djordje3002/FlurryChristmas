@@ -10,20 +10,29 @@
 
 ## Play Starfall Run
 
-Choose **Start game** to send Pip down the mountain in his current outfit. Follow the stars to find the open lane. Jump over logs, duck under candy-striped gates and steer around stacks of gifts. Every 15 stars gives Pip five seconds of **Star rush** to break through obstacles.
+Choose **Start game** to send Pip down the mountain in his current outfit. Follow the stars to find the open lane. Jump over logs, duck under candy-striped gates and steer around stacks of gifts. Gather 15 stars to trigger **Star rush** and break through obstacles for five seconds.
 
 | Action | Keyboard | Touch | Mouse |
 | --- | --- | --- | --- |
 | Steer | ← / → or A / D | Swipe sideways | Move across the track |
 | Jump | ↑, W or Space | Tap or swipe up | Click |
+| Spin in the air | ↑, W or Space again | Tap while flying | Click while flying |
 | Duck | ↓ or S | Swipe down | Right-click |
 | Pause | Esc or P | Pause button | Pause button |
 
-### Read the first four rows
+### Earn the golden sled
+
+Ride up a turquoise ramp and steer through the floating gold ring. Catch **three rings in a single run** to turn Pip’s sled gold for this and future runs in your browser. Later rings sit one lane over, so steer during the flight. Tap jump while airborne for a 360° spin, then land it for 150 points. Each hoop earns 250 points.
+
+At a fork, take the blue shield on the left to absorb a hit or the pink magnet on the right to pull stars from all lanes for seven seconds. Watch for rolling snowballs and follow the open lane. The scenery changes every 240 metres between Snowbell Village, Crystal Pass and Peppermint Woods.
+
+Clear three obstacles in a row to raise your points multiplier by one, up to **5×**. Taking damage resets it. Your high score and longest distance are tracked separately.
+
+### Read the first four obstacles
 
 [![Top-down guide to the first four obstacles. Jump, duck, steer left, then return to the centre.](docs/first-four.svg)](https://djordje3002.github.io/FlurryChristmas/)
 
-Read each panel from the bottom up. The first log and gate span all three lanes. At the first pair of gifts, steer left. Return to the centre for the second pair. After that, [the course generator](run.js) varies the obstacles and marks a route with stars.
+Read each panel from the bottom up. The first log and gate span all three lanes. At the first pair of gifts, steer left. Return to the centre for the second pair. Take the next ramp, then watch for the first snowball slalom. The [course generator](run.js) varies later patterns and marks a route with stars.
 
 The sled speeds up as you go. You have three hearts, and your longest distance stays in your browser. Pause to return to the card, or choose **Play again** at the end. The sled game requires WebGL 2.
 
