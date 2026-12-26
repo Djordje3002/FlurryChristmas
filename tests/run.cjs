@@ -77,6 +77,35 @@ for(const lane of [-1,0,1]) {
   if(lane===0)assert.equal(game.streak,0);
 }
 
+// Red targets and moving plows leave exactly one open lane. Jumping
+// into the wrong lane must not bypass either kind of hazard.
+for(const hazard of ['volley','plow']){
+  for(const safe of [true,false]){
+    const g=createRun(()=>{},()=>.45);
+    const air=hazard==='volley';
+    advance(g,3.5);
+    if(air)g.jump();
+    while(g.rows[0].kind!==hazard && g.hearts){
+      const row=g.rows[0];
+      if(row.kind==='gift')g.steer(row.lane);
+      g.step(dt);
+    }
+    assert.ok(g.hearts);
+    const row=g.rows[0];
+    const threats=g.objects.filter(o=>o.at===row.at && o.kind===(air?'drop':'plow'));
+    assert.equal(threats.length,2);
+    assert.ok(threats.every(o=>o.lane!==row.lane));
+    g.steer(safe?row.lane:threats[0].lane);
+    while(row.at-g.distance>6)g.step(dt);
+    g.rush=g.immune=0;
+    const hearts=g.hearts;
+    g.jump();
+    while(g.distance<row.at+.7 && g.hearts)g.step(dt);
+    assert.equal(g.hearts,hearts-(safe?0:1));
+    if(air)assert.equal(g.volleys,safe?1:0);
+  }
+}
+
 // Drive marked routes at increasing speeds with varied reaction times.
 // Move a single lane per input, with a delay before the second swipe.
 for(let attempt=0;attempt<12;attempt++) {
@@ -88,11 +117,8 @@ for(let attempt=0;attempt<12;attempt++) {
     const ahead=game.rows[0];
     assert.ok(ahead);
     const time=(ahead.at-game.distance)/game.speed;
-    const cue=['gate','log'].includes(ahead.kind) ? .82 : ahead.kind==='ball' ? .9 : 1.04;
-    if (game.skyway && !game.flight) {
-      const present=game.objects.find(o=>o.upper && o.at>game.distance);
-      if(present)game.steer(present.lane);
-    } else if (game.flight) {
+    const cue=['gate','log'].includes(ahead.kind) ? .82 : ahead.kind==='ball' ? .9 : ahead.kind==='volley'?1.28:1.04;
+    if (game.flight) {
       game.steer(game.flight.end);
       if(attempt%2===0 && !game.spin && game.distance-game.flight.at>2)game.jump();
     } else if (time>0 && time<cue-reaction && game.time>=steerAfter && ahead.at!==acted) {
@@ -111,7 +137,8 @@ for(let attempt=0;attempt<12;attempt++) {
     assert.ok(game.points>=lastPoints);
     lastPoints=game.points;
   }
-  assert.ok(game.distance>2000);
+  assert.ok(game.distance>2500);
+  assert.ok(game.speed>=27 && game.volleys>0 && events.evade);
   assert.equal(game.multiplier,5);
   assert.equal(events.unlock,1);
   assert.ok(game.gold && game.rings>=3 && events.zone>=8);
@@ -120,4 +147,4 @@ for(let attempt=0;attempt<12;attempt++) {
 }
 const replay=createRun(()=>{},random,true);
 assert.ok(replay.gold && !replay.points && !replay.magnet && !replay.shield);
-console.log('Passed 12 high-speed courses, presents, bridges, pursuit, backflips, scoring and replay checks.');
+console.log('Passed 12 high-speed courses, sky and ground attacks, plows, gifts, pursuit, backflips, scoring and replay checks.');

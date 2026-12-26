@@ -10,7 +10,7 @@
 
 ## Play Starfall Run
 
-Choose **Start game** to send Pip down the mountain in his current outfit. Follow the stars to find the open lane. Pip backflips over logs, ducks under candy-striped gates and dodges timber crates. Watch Santa's sleigh close in through the rear-view mirror. If Pip loses his last heart, Santa catches him. Gather 15 stars to trigger **Star rush** and break through obstacles for five seconds.
+Choose **Start game** to send Pip down the mountain in his current outfit. Follow the stars to find the open lane. Pip backflips over logs, ducks under candy-striped gates and dodges timber crates. Watch Santa's sleigh close in through the rear-view mirror. If Pip loses his last heart, Santa catches him. Gather 15 stars to trigger **Star rush** and break through obstacles for up to five seconds. The boost gets shorter at higher speeds.
 
 | Action | Keyboard | Touch | Mouse |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Choose **Start game** to send Pip down the mountain in his current outfit. Follo
 
 ### Take the high road
 
-Follow a turquoise ramp. While Pip is in the air, press jump again for a spin that opens a raised ice bridge. Collect purple presents on the bridge and slide back onto the lower trail at the end. Skip the spin to stay on the regular route.
+Follow a turquoise ramp. While Pip is in the air, press jump again for a spin that opens a raised ice bridge. Follow the purple presents, dodge Santa’s snowballs and slide back onto the lower trail at the end. Skip the spin to stay on the regular route.
 
 Each present adds 100 points before the multiplier and opens a little more space between Pip and Santa. Every fifth present in a run restores one missing heart. Gifts also count across runs in the same browser. Choose a sled color from the pause or results screen.
 
@@ -33,6 +33,12 @@ Each present adds 100 points before the multiplier and opens a little more space
 | Ice blue | 12 presents in total |
 | Berry | 25 presents in total |
 | Gold | Fly through three rings in one run |
+
+### Dodge Santa's throws
+
+When Santa lifts a snowball in the mirror, look for **two red targets**. Move to the unmarked lane before the snowballs land. Each clean dodge is worth an extra 125 points before the multiplier. The first ice bridge has two throws. On the main track they come in quick pairs later in the run.
+
+Orange snowplows approach faster than the scenery. Follow the stars through the gap between them. Jumping only clears low obstacles. The sled accelerates from 13 to 28 metres per second before boosts, and the gaps between hazards shorten as you go.
 
 ### Earn the golden sled
 
@@ -46,7 +52,7 @@ Clear three obstacles in a row to raise your points multiplier by one, up to **5
 
 [![Top-down guide to the first four obstacles. Jump, duck, steer left, then return to the centre.](docs/first-four.svg)](https://djordje3002.github.io/FlurryChristmas/)
 
-Read each panel from the bottom up. The first log and gate span all three lanes. On the lower route, steer left at the first pair of crates. Return to the centre for the second pair. Take the next ramp, then watch for the first snowball slalom. The [course generator](run.js) varies later patterns and marks a route with stars.
+Read each panel from the bottom up. The first log and gate span all three lanes. On the lower route, steer left at the first pair of crates. Return to the centre between the oncoming snowplows. Take the next ramp, then watch for the first snowball slalom. The [course generator](run.js) varies later patterns and marks a route with stars.
 
 The sled speeds up as you go. You have three hearts, and your longest distance stays in your browser. Pause to return to the card, or choose **Play again** at the end. The sled game requires WebGL 2.
 
@@ -82,7 +88,7 @@ Open `index.html` directly in a modern browser, or serve this folder with `pytho
 - **village.js** paints the distant mountains, snowy trees, cabins and lights onto a canvas using a seeded random generator.
 - **flurry.js** handles pointer tracking, particle effects, sound and card links.
 - **run.js** simulates the course, jumps, collisions and power-ups. Run `node tests/run.cjs` to check generated routes at increasing speeds.
-- **trail.js** builds the sled and renders the curved 3D course with instanced scenery.
+- **trail.js** animates Santa's sleigh and joints, moves the camera between the chase and the close-ups, and renders the curved 3D course with instanced scenery.
 - **game.js** and **run.css** handle the game controls, HUD, pause menu and personal best.
 - **index.html** contains the controls, layout and hand-drawn greeting.
 

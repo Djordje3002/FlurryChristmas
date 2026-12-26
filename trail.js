@@ -154,6 +154,37 @@ function makeTrail(pip, sky, canvas) {
   for(const [name,color] of [['parcel',0xff1548],['skyParcel',0xbe2bff]]) {
     batch(name,20,model((...p)=>parcel(...p,color)));
   }
+  // Front blade at local z=0 is the point of contact with the sled.
+  batch('plow',12,model((box,ball,put)=>{
+    const navy=0x162942, orange=0xff7117;
+    box(navy,0,.61,-1.35,2.03,.48,2.38);
+    box(orange,0,1.04,-1.17,2.06,.67,1.97);
+    box(0x9b1729,0,1.74,-1.76,1.84,1.05,1.27);
+    box(0x2c648a,0,1.81,-1.74,1.89,.75,1.36);
+    box(orange,0,2.28,-1.78,2.08,.19,1.59);
+    box(snow,0,2.395,-1.78,2.01,.125,1.5);
+    box(navy,0,1.83,-1.03,.097,.85,.08);
+    box(navy,0,1.109,-.146,.9,.41,.092);
+    for(let j=0;j<4;j++)box(0x8ea0a9,0,.983+.083*j,-.082,.78,.032,.04);
+    for(const side of [-1,1]){
+      box(orange,.885*side,1.82,-1.069,.12,.78,.12);
+      box(0xfff3a2,.753*side,1.169,-.11,.36,.259,.156);
+      for(const z of [-.73,-1.994]){
+        put(new T.CylinderGeometry(.471,.471,.368,12),navy,.909*side,.471,z,0,0,Math.PI/2);
+        put(new T.CylinderGeometry(.215,.215,.38,10),0xffad16,.913*side,.471,z,0,0,Math.PI/2);
+      }
+    }
+    box(red,0,.441,.01,2.46,.768,.113,0,.14);
+    for(let j=-2;j<=2;j++)box(snow,j*.46,.45,.081,.193,.626,.051,-.45,.14);
+    box(navy,0,.112,.126,2.487,.144,.173);
+    box(0xffbe2c,0,.832,.087,2.47,.075,.155);
+    box(navy,0,2.49,-1.712,.66,.107,.391);
+    ball(0xff8e00,0,2.62,-1.711,.205);
+  }));
+  batch('target',14,model((box,ball,put)=>{
+    put(new T.TorusGeometry(1.062,.094,5,36),0xff1641,0,0,0,Math.PI/2);
+    for(const k of [-1,1])box(0xff1641,0,.034,0,1.48,.061,.18,0,0,k*.7854);
+  }),bright);
   batch('iceRail', 64, model((box,ball)=>{
     box(0x2087b6,0,-.15,0,.152,.57,.17);
     ball(0xffeb93,0,.268,0,.162);
@@ -173,12 +204,13 @@ function makeTrail(pip, sky, canvas) {
   // Santa is rigged separately so he can trail the player during the run,
   // wave at the start and pull alongside Pip when the last heart is lost.
   const santa = new T.Group();
+  const coat=0xce1433, boot=0x341629, cream=0xfff6dd, skin=0xffb083;
+  const ovals=put=>(c,x,y,z,a,b,d)=>{
+    const geo=new T.SphereGeometry(1,20,14);
+    geo.scale(a,b,d);put(geo,c,x,y,z);
+  };
   const sleigh = model((box,ball,put)=>{
-    const coat=0xce1433, boot=0x341629, cream=0xfff6dd, skin=0xffb083;
-    const oval=(c,x,y,z,a,b,d)=>{
-      const geo=new T.SphereGeometry(1,20,14);
-      geo.scale(a,b,d);put(geo,c,x,y,z);
-    };
+    const oval=ovals(put);
     // Curled brass runners, painted wood tub and headlamps.
     box(0x8c172a,0,.56,0,2.22,.46,2.74);
     box(coat,0,.886,1.264,2.18,.57,.235);
@@ -204,10 +236,28 @@ function makeTrail(pip, sky, canvas) {
     box(gold,.767,1.56,-.884,.125,.88,.837);
     box(red,.815,2.222,-.842,.648,.479,.6,0,.06,-.134);
     box(gold,.82,2.222,-.842,.129,.513,.62,0,.06,-.134);
+  });
+  santa.add(new T.Mesh(sleigh,lit));
+  // Keep Santa's joints local to the seat, collar and shoulders. The
+  // sleigh can bank without forcing his head to point at the ground.
+  const suit=new T.Group(),head=new T.Group(),eyes=new T.Group();
+  function joint(parent,child,x,y,z){
+    parent.add(child);
+    child.position.set(x,y,z);
+  }
+  joint(santa,suit,0,1.21,0);
+  joint(suit,head,0,.875,.11);
+  joint(head,eyes,0,.44,.55);
+  const torso=model((box,ball,put)=>{
+    const oval=ovals(put);
     oval(coat,0,1.506,0,.815,.887,.668);
     oval(boot,0,1.317,.026,.826,.153,.688);
     box(gold,0,1.313,.719,.308,.253,.079);
     box(boot,0,1.313,.773,.189,.122,.042);
+  });
+  joint(suit,new T.Mesh(torso,lit),0,-1.21,0);
+  const faceGeo=model((box,ball,put)=>{
+    const oval=ovals(put);
     oval(skin,0,2.424,.124,.65,.631,.565);
     oval(cream,0,2.075,.367,.647,.566,.42);
     for(let j=-3;j<=3;j++){
@@ -217,25 +267,30 @@ function makeTrail(pip, sky, canvas) {
     for(const s of [-1,1]){
       oval(cream,s*.54,2.34,.157,.207,.386,.326);
       ball(0xff846a,s*.358,2.304,.593,.122);
-      oval(boot,s*.225,2.525,.654,.069,.089,.051);
-      ball(snow,s*.22-.012,2.558,.703,.023);
       oval(cream,s*.229,2.687,.607,.165,.045,.062);
       put(new T.TorusGeometry(.156,.018,6,20),0xf1ad35,s*.22,2.494,.709);
       oval(cream,s*.162,2.193,.773,.22,.118,.107);
     }
     box(gold,0,2.493,.71,.13,.027,.021);
     oval(0xff9274,0,2.316,.744,.152,.127,.147);
-    oval(boot,0,2.049,.783,.095,.06,.03);
+    put(new T.TorusGeometry(.125,.024,7,18,2.10),boot,0,2.13,.801,0,0,Math.PI+ .52);
     oval(coat,0,2.917,.111,.635,.512,.571);
     oval(coat,.297,3.184,.098,.487,.231,.334);
     oval(coat,.66,2.993,.11,.171,.292,.181);
-    ball(cream,.76,2.823,.173,.192);
     for(let j=0;j<23;j++){
       const a=TAU*j/23;
       ball(cream,.61*Math.sin(a),2.804+.025*Math.sin(a),.12+.549*Math.cos(a),.123);
     }
   });
-  santa.add(new T.Mesh(sleigh,lit));
+  joint(head,new T.Mesh(faceGeo,lit),0,-2.085,-.11);
+  const pom=new T.Mesh(model((box,ball)=>ball(cream,0,0,0,.195)),lit);
+  joint(head,pom,.76,.738,.063);
+  eyes.add(new T.Mesh(model((box,ball,put)=>{
+    for(const s of [-1,1]){
+      ovals(put)(boot,s*.225,0,-.006,.069,.089,.051);
+      ball(snow,s*.22-.012,.033,.043,.023);
+    }
+  }),lit));
   const arms=[];
   for(const s of [-1,1]){
     const arm=new T.Mesh(model((box,ball,put)=>{
@@ -244,8 +299,11 @@ function makeTrail(pip, sky, canvas) {
       ball(0x035453,0,.837,0,.232);
       ball(0x087665,-s*.179,.79,.102,.11);
     }),lit);
-    arm.position.set(.576*s,1.865,.105);santa.add(arm);arms.push(arm);
+    joint(suit,arm,.576*s,.655,.105);
+    arms.push(arm);
   }
+  const ammo=new T.Mesh(new T.SphereGeometry(.37,14,12),new T.MeshLambertMaterial({color:0xe2fcff}));
+  joint(arms[1],ammo,0,1.23,.04);
   const rear = new T.PerspectiveCamera(34,1,.1,70);
   const rearSky = new T.Color(0x204377);
   const mirror=document.getElementById('mirror');
@@ -257,28 +315,66 @@ function makeTrail(pip, sky, canvas) {
     rear.aspect=rect.width/rect.height;
     rear.updateProjectionMatrix();
   }
+  const ease=(v,lo=0,hi=1)=>{
+    const x=Math.max(0,Math.min(1,(v-lo)/(hi-lo)));
+    return x*x*(3-2*x);
+  };
+  const mix=(a,b,k)=>a+(b-a)*k;
   let chaseX=0,chaseZ=10;
   function chase(run,dt,reduced){
-    const arrest=!run.hearts;
-    const intro=run.intro>.83;
-    const close=arrest||intro;
-    const t=run.time+run.caught;
-    const b=reduced?0:Math.sin(t*5);
+    const caught=!run.hearts, c=run.caught;
+    const t=run.time+c;
+    const start=run.intro>0;
+    const front=caught?ease(c,.04,1.22):ease(run.intro,.07,1.35);
+    const face=reduced?(front>.5?1:0):front;
+    const lean=reduced?0:Math.sin(t*5);
     const a=1-Math.exp(-dt*3);
-    chaseX+=(run.x*lane-chaseX)*a;
-    chaseZ+=(run.santaGap-chaseZ)*a;
-    const side=ratio<.8?1.45:2;
-    if(close){
-      const approach=arrest?Math.min(1,run.caught/.98):1;
-      santa.position.set(run.x*lane-side*(.65+.35*approach),.09+b*.055,arrest?8-7.25*approach:2.05);
-      santa.rotation.set(0,Math.PI-.21,b*.02);
-    }else{
-      santa.position.set(chaseX+Math.sin(t*2)*.64,.19+b*.096,Math.max(5.5,chaseZ));
-      santa.rotation.set(-.03,Math.PI+Math.sin(t*2)*.178,b*.057);
+    if(!caught){
+      chaseX+=(run.x*lane-chaseX)*a;
+      chaseZ+=(run.santaGap-chaseZ)*a;
     }
-    arms[0].rotation.set(close ? .31 :1.53,0,close ? .69+.43*b:.57);
-    arms[1].rotation.set(1.56,0,-.73);
-    return close;
+    const brake=caught?ease(c,.14,1.48):ease(t,0,.67);
+    const arrival=caught?ease(c,0,1.24):1;
+    const glide=caught?arrival:ease(run.intro,.48,1.23);
+    const bob=reduced?0:Math.sin(brake*Math.PI);
+    const rock=reduced?0:caught?Math.sin(ease(c,.93,1.86)*TAU):Math.sin(brake*TAU);
+    const reach=caught?ease(c,1.08,1.75):0;
+    const wave=start?ease(t,0,.34)*(1-ease(t,.95,1.44)):0;
+    const look=caught?ease(c,.63,1.56):wave;
+    const gap=caught?mix(Math.max(5.5,chaseZ),.83,brake):mix(6.1,1.58,brake);
+    const swerve=reduced?0:Math.sin(t*2);
+    santa.position.set(mix(chaseX+.64*swerve,-2.05-.45*bob,glide),
+      .092+.09*(1-glide)+lean*.042+.19*bob,mix(Math.max(5.5,chaseZ),gap,caught?1:glide));
+    santa.rotation.set(.065*rock,Math.PI+mix(swerve*.148,-.13-.29*bob,glide),
+      mix(swerve*.057,-.078*bob,glide));
+    suit.rotation.set(.034+.14*rock+.14*reach,-.22*look,.12*reach-.09*bob);
+    head.rotation.set(.029*lean-.14*rock+.16*look,-.39*look-.08*lean,.094*look+.036*lean);
+    eyes.scale.y=reduced?1:1-.95*Math.pow(Math.max(0,Math.cos((t-.58)*2.7)),110);
+    pom.position.x=.76+.044*lean;
+    pom.position.y=.746+.075*rock-.042*lean;
+    // His inside mitten comes off the reins and reaches Pip's hat.
+    const lift=wave+reach;
+    arms[0].rotation.set(mix(1.64,.27,lift)+.61*reach,0,
+      .53+wave*(.23+(reduced?0:.42*Math.sin(t*11)))+1.08*reach);
+    const next=run.rows[0];
+    const windup=!start&&!caught&&next?.kind==='volley'?(next.at-run.distance)/run.speed:Infinity;
+    const throwPose=ease(1.55-windup,0,.56)*(1-ease(.81-windup,0,.44));
+    arms[1].rotation.set(1.55+.04*lean-(reduced?0:2.13*throwPose),0,-.64);
+    ammo.visible=windup<1.49 && windup>.77;
+    ammo.scale.setScalar(throwPose);
+    return face;
+  }
+  // Orbit inside the course boundaries. Both endpoints match the normal
+  // chase camera, including the current lane offset and a mid-air hit.
+  function aim(face,rise,height,reduced){
+    const back=1-face,arc=Math.sin(face*Math.PI);
+    const x=mix(camX,-.93,face);
+    const z=Math.cos(face*Math.PI)*camScale*mix(6.4,5.54,face)+.16*height*back;
+    const y=mix(3.95*camScale+.59*height,2.24+.41*(camScale-1),face)+rise;
+    const pitch=.218+.042*rise/3.65;
+    const targetY=mix(y-(6.4*camScale+.16*height)*Math.tan(pitch),1.79+rise,Math.min(1,face+arc*.66));
+    cam.position.set(x+(3.62-x)*arc,y+arc*(reduced?0:.88),z);
+    cam.lookAt(x,targetY,0);
   }
   // The rear camera only needs scenery already passed. Instances are
   // filled from back to front and rebuilt from scratch on every frame.
@@ -494,6 +590,9 @@ function makeTrail(pip, sky, canvas) {
   const blob=new T.PlaneGeometry(1,1);blob.rotateX(-Math.PI/2);
   batch('shade',200,blob,translucent(0x476aa7,.49));
   batch('light',120,new T.PlaneGeometry(1,1),translucent(0xffc756,.52));
+  const sleighShade=new T.Mesh(blob,translucent(0x263968,.7));
+  sleighShade.scale.set(3.7,1,4.7);
+  santa.add(sleighShade);
   const sledShadow=new T.Mesh(blob,translucent(0x31508c,.8));
   scene.add(sledShadow);
   const sled=new T.Group();
@@ -540,7 +639,7 @@ function makeTrail(pip, sky, canvas) {
   batch('sparks',300,sparks,bright);
 
   const batchList=Object.values(batches);
-  let width,height,day,camScale,camX=0,ratio,fx=[],introScale=1;
+  let width,height,day,camScale,camX=0,ratio,fx=[];
   let resolution=1,slowFrames=0,fastFrames=0;
   function sizeBuffer(){
     const dpr=resolution*Math.min(1.65,devicePixelRatio,Math.sqrt(2350000/(width*height)));
@@ -637,10 +736,17 @@ function makeTrail(pip, sky, canvas) {
   function draw(run,dt,reduced){
     adaptResolution(dt);
     for(const mesh of batchList)mesh.count=0;
-    const d=run.distance, t=run.time, rush=run.rush>0;
+    const d=run.distance,t=run.time+run.caught,rush=run.rush>0;
     const flight=run.flight;
-    const close=chase(run,dt,reduced);
-    const way=close?null:run.skyway;
+    const face=chase(run,dt,reduced);
+    const close=!run.hearts || run.intro>.07;
+    const brake=ease(run.caught,0,.52);
+    sleighShade.position.set(0,.036-santa.position.y,0);
+    const way=run.skyway;
+    if(!run.hearts && way){
+      santa.position.y+=run.level*ease(run.caught,.04,.96);
+      sleighShade.visible=false;
+    }else sleighShade.visible=true;
     const curve=z=>reduced ? 0 : (Math.sin(z/31)*4.5 + Math.sin(z/57)*4.9);
     const bend=z=>curve(z+d)-curve(d);
     const pos=road.attributes.position,uv=road.attributes.uv;
@@ -684,11 +790,12 @@ function makeTrail(pip, sky, canvas) {
       }
     }
 
-    if(!close)for(const item of run.objects){
+    if(face<.67)for(const item of run.objects){
       if(way && !item.upper && item.at>=way.start && item.at<way.end)continue;
       if(item.upper&&!way)continue;
-      const z=(item.at-d)*(item.kind==='ball'?1.34:1);
-      if(z > 84 || z < (item.kind==='ramp'?-3.45:-.73))continue;
+      if(item.gone)continue;
+      const z=(item.at-d)*(item.kind==='ball'?1.34:item.kind==='plow'?1.29:1);
+      if(z > 84 || z < (!run.hearts?3:item.kind==='ramp'?-3.45:-.73))continue;
       let x=bend(z)+lane*item.lane;
       if(item.kind==='present'){
         const base=item.upper?deckHeight(way,item.at):0;
@@ -703,6 +810,22 @@ function makeTrail(pip, sky, canvas) {
       }else if(item.kind==='shield' || item.kind==='magnet'){
         place(item.kind,x,item.y+.1*Math.sin(t*4),-z,1,.26*Math.sin(t*2));
         place('shade',x,.012,-z,1.55);
+      }else if(item.kind==='drop'){
+        const eta=Math.max(0,z/run.speed);
+        if(eta>1.78)continue;
+        const base=item.upper?deckHeight(way,item.at):0;
+        place('target',x,base+.085,-z,reduced?1:1+.063*Math.cos(eta*15));
+        if(eta<.88){
+          const arc=Math.min(1,eta/.88);
+          const fall=1.12+12*arc*arc;
+          place('ball',x,base+fall,-z,1,0,arc*2,arc*3);
+          place('shade',x,base+.028,-z,2.4-arc);
+        }
+      }else if(item.kind==='plow'){
+        place('plow',x,0,-z);
+        place('shade',x,.023,-z-1,3.32);
+        place('light',x,2.68,-z-1.61,reduced?1.4:1.49+.59*Math.sin(t*9));
+        for(const s of [-1,1])place('light',x+s*.756,1.17,-z+.08,1.21);
       }else if(item.kind==='ball'){
         place('ball',x,1.12+.035*Math.sin(z),-z,1,0,.08,z*-.79);
         place('shade',x,.02,-z,2.7);
@@ -722,19 +845,18 @@ function makeTrail(pip, sky, canvas) {
       }
     }
 
-    const startTurn=Math.min(1,Math.max(0,(run.intro-.16)/1.25));
-    const face=startTurn*startTurn*(3-2*startTurn);
-    const sway=reduced?0:run.lean;
-    const riderX=run.x*lane;
-    const height=close?0:run.height;
-    const bump=reduced ? 0 : .021*Math.sin(d*2);
-    const duck=run.crouch;
+    const sway=reduced?0:run.lean*(1-brake);
+    const riderX=run.x*lane*(1-ease(run.caught,0,.59));
+    const hop=reduced?0:Math.sin(ease(run.caught,1.46,2.04)*Math.PI);
+    const height=run.height*(1-brake)+.27*hop;
+    const bump=reduced?0:.021*Math.sin(d*2)*(1-brake);
+    const duck=run.crouch*(1-brake);
     const tilt=!close&&run.immune>1.28&&!reduced ? Math.sin((run.immune-1.28)*31)*.18 : 0;
     const u=flight?(d-flight.at)/flight.length:0;
-    const twist=reduced||close?0:TAU*run.spin;
+    const twist=reduced?0:TAU*mix(run.spin,Math.round(run.spin),brake);
     // Rotate around the rider's centre of mass, keeping the runners clear.
-    const flip=reduced||close?0:TAU*run.flip;
-    const rise=close?0:run.level;
+    const flip=reduced?0:TAU*mix(run.flip,Math.round(run.flip),brake);
+    const rise=run.level;
     sled.position.set(riderX,rise+height+bump+.97*(1-Math.cos(flip)),-.97*Math.sin(flip));
     sled.rotation.set(flip+(flight ? .19*(1-2*u):height*.057),-sway*.20+twist,-sway*.15+tilt);
     const paint=run.paint??(run.gold?4:0);
@@ -748,7 +870,9 @@ function makeTrail(pip, sky, canvas) {
     sledShadow.material.opacity=Math.max(.12,.84-height*.21);
     root.position.y=.365+.875*(1-duck*.66);
     root.scale.set(.365,.365*(1-duck*.66),.365);
-    pip.draw(t,-sway*.9,.06,-sway,.34,Math.min(1,height)+face*.65, Math.PI,day,0,0,true);
+    const glance=run.hearts?face*ease(t,.17,.63):ease(run.caught,.84,1.59);
+    pip.draw(t,-sway*.9+glance,.06-.64*glance,-sway-.38*glance,.34,
+      Math.min(1,height)+face*.65+hop,Math.PI+.28*glance,day,glance,-glance,true);
     ring.visible=halo.visible=rush;
     ring.rotation.y=t*3;
     ring.rotation.z=t;
@@ -765,23 +889,26 @@ function makeTrail(pip, sky, canvas) {
       }
       fx=fx.filter(p=>p.life>0);
     }
+    if(close && !reduced){
+      // Powder sprays away from both brass runners as the sleigh skids.
+      const spray=run.hearts?ease(t,.06,.99):ease(run.caught,.69,1.96);
+      for(let j=0;j<76 && spray>0 && spray<1;j++){
+        const u=spray*1.68-(j*.357%1)*.68;
+        if(u<0 || u>1)continue;
+        place('dust',santa.position.x+(j%2?1:-1)*(.8+u*(.64+.74*Math.sin(j)**2)),
+          rise+.095+4*u*(1-u)*(.2+.66*(j*.247%1)),santa.position.z-(j*.61%1)*2+u*1.3,
+          2.8*(1-u));
+      }
+    }
     for(const mesh of batchList)mesh.instanceMatrix.needsUpdate=true;
 
     const follow=ratio<.8?.64:.28;
     camX+=(riderX*follow-camX)*(1-Math.exp(-dt*9));
-    introScale=1-face*.21;
-    const dist=camScale*introScale;
-    if(close){
-      cam.position.set(riderX-.68,2.12,-5.15*camScale);
-      cam.lookAt(riderX-.68,1.82,0);
-    }else{
-      cam.position.set(camX,3.95*dist+.59*height+rise,6.4*dist+.16*height);
-      cam.rotation.set(-.218-.032*face-.042*rise/3.65,0,0);
-    }
+    aim(face,rise,height,reduced);
     const fov=55+(!reduced?(rush?6:flight?4:0):0);
     cam.fov+=(fov-cam.fov)*(1-Math.exp(-dt*5));
     cam.updateProjectionMatrix();
-    santa.visible=close;
+    santa.visible=face>.24;
     renderer.render(scene,cam);
     if(!close)drawMirror(run);
   }

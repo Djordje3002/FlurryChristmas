@@ -76,10 +76,10 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
     $('pointsResult').textContent=run.points.toLocaleString('en-US')+' pts';
     $('topResult').textContent='Best '+high.toLocaleString('en-US')+' pts';
     $('mission').textContent=(run.gold?'Golden sled unlocked':run.rings+'/3 rings for the golden sled')+
-      ' · '+run.tricks+(run.tricks===1?' spin':' spins');
+      ' · '+run.tricks+(run.tricks===1?' spin':' spins')+' · '+run.volleys+' dodged';
     $('controls').textContent = coarse.matches
-      ? 'Swipe to steer, jump or duck. Tap during a ramp jump to reach the ice bridge. Five gifts restore a missing heart.'
-      : 'Use ← → to steer, ↑ to jump and ↓ to duck. Press Space during a ramp jump to reach the ice bridge. Five gifts restore a missing heart.';
+      ? 'Swipe to steer, jump or duck. Tap during a ramp jump to reach the ice bridge. Dodge red targets and snowplows.'
+      : 'Use ← → to steer, ↑ to jump and ↓ to duck. Press Space during a ramp jump to reach the ice bridge. Dodge red targets and snowplows.';
     updatePaint();
     menu.showModal();
     $('again').focus();
@@ -115,6 +115,7 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
       if(earned) reward(earned[0]+' sled unlocked!',1.8,4);
     }
     switch(name) {
+      case 'evade': reward('Snowballs! +'+125*run.multiplier,.77);break;
       case 'skyway': reward('Ice bridge!',1.25,2);break;
       case 'heal': reward('Five gifts! +1 heart',1.4,3);break;
       case 'present': reward('Gift! +'+100*run.multiplier,.69);break;
@@ -137,7 +138,7 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
       void $('hit').offsetWidth;
       $('hit').classList.add('flash');
     }
-    if (['hit','star','rush','smash','launch','shield','magnet','block','unlock','ring','trick','present','heal','skyway'].includes(name) && !motion.matches) trail.burst(run,name);
+    if (['evade','hit','star','rush','smash','launch','shield','magnet','block','unlock','ring','trick','present','heal','skyway'].includes(name) && !motion.matches) trail.burst(run,name);
     if (['star','jump','rush','ring','magnet','shield','trick','unlock','present','heal','skyway'].includes(name)) fx('pop');
     else if (['duck','hit','land','launch','smash','block'].includes(name)) fx('snow');
   }
@@ -195,7 +196,10 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
     set('stars',r.stars);
     set('presents',r.presents);
     set('gap',Math.round(r.santaGap)+' m');
-    $('pursuit').classList.toggle('waiting',r.intro>.83 || !r.hearts);
+    $('pursuit').classList.toggle('waiting',r.intro>.07 || !r.hearts);
+    ui.classList.toggle('cinematic',r.intro>.12 || !r.hearts);
+    ui.classList.toggle('incoming',!!r.hearts && r.rows[0]?.kind==='volley'
+      && (r.rows[0].at-r.distance)/r.speed<1.25 && !r.flight && !r.rush);
     $('pursuit').classList.toggle('near',r.santaGap<7);
     set('points',r.points.toLocaleString('en-US'));
     set('combo',r.multiplier+'×');
@@ -211,9 +215,14 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
     }
     const power=r.rush>0?r.rush/r.rushTime:r.energy/r.capacity;
     $('energy').style.transform='scaleX('+power+')';
-    if(!r.hearts) {cue('Caught!', '');return}
+    if(!r.hearts) {
+      set('reward','');
+      cue(r.caught>1.25?'Gotcha!':'', '',true);
+      return;
+    }
     if(r.intro>0) {
-      cue('Starfall Run',r.intro>.83?'Grab the gifts and outrun Santa!':touch?'Swipe to steer, jump and duck':'← →  Steer　 ↑  Jump　 ↓  Duck',true);
+      if(r.intro>1.22) cue('Starfall Run','Grab the gifts and outrun Santa!',true);
+      else cue('',touch?'Swipe to steer, jump and duck':'← →  Steer　 ↑  Jump　 ↓  Duck');
       return;
     }
     const spinTip=touch?'Tap now for the ice bridge':'Space now for the ice bridge';
@@ -226,7 +235,13 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
       cue(prompt,r.skyway?'Follow the purple presents':spinTip);
       return;
     }
-    if(r.skyway) {
+    const until=next?(next.at-r.distance)/r.speed:Infinity;
+    if(next?.kind==='volley' && until<1.28 && r.rush<until){
+      const dir=next.lane-r.lane;
+      cue(dir<0?'← Dodge!':dir>0?'Dodge! →':'Stay here!',"Santa’s snowballs · Avoid red targets");
+      return;
+    }
+    if(r.skyway && (next?.upper || until>1.08)) {
       const gift=r.objects.find(o=>o.upper && !o.gone && o.at-r.distance>.25);
       const tip=gift && gift.at-r.distance<r.speed*1.1 && gift.lane!==r.lane;
       cue(tip?(gift.lane<r.lane?'← Gifts':'Gifts →'):'',r.skyway.end-r.distance<12?'Back to the snow':'');
@@ -246,14 +261,14 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
           touch?'Tap in the air for the ice bridge':'Press Space in the air for the ice bridge');
         return;
       }
-      const dodge=['ball','gift','mixed'].includes(kind);
+      const dodge=['ball','gift','mixed','plow'].includes(kind);
       if ((kind==='log'||kind==='gate'||dodge) && seconds<(kind==='ball'?.90:dodge?1.04:.82)
         && r.rush<seconds) {
         if(dodge) {
           const left=lane<r.lane;
           const tip=touch?(left?'Swipe left':'Swipe right'):(left?'Press ←':'Press →');
           if (lane===r.lane) cue(r.distance<180?'Stay here!':'','');
-          else cue(left?'← Go left!':'Go right! →',r.distance<180?tip:'');
+          else cue(left?'← Go left!':'Go right! →',kind==='plow'?'Snowplows ahead':r.distance<180?tip:'');
         } else {
           const jump=kind==='log';
           const [title,tip]=prompts[jump?'jump':'duck'];
@@ -319,7 +334,7 @@ function installGame({pip, stage, canvas, fx, motion, coarse, day, onReturn}) {
     for(let i=0;i<steps;i++)run.step(dt/steps);
     updateHud();
     trail.draw(run,dt,motion.matches);
-    if(run.hearts===0 && (motion.matches || run.caught>=1.75))showMenu();
+    if(run.hearts===0 && (motion.matches || run.caught>=2.4))showMenu();
   }
   return {get active(){return !!run},get paused(){return paused},frame,resize};
 }

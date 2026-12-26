@@ -185,3 +185,16 @@
 #paints button:disabled {font-size:.78rem;filter:saturate(.68);cursor:default;box-shadow:inset 0 0 0 20px #09204b60}
 @media(max-width:395px){#paints button{width:29px;height:29px}#paints{gap:4px}#collection{font-size:.74rem}}
 @media(max-height:600px){#garage{margin:10px 0}}
+
+#raceHud .raceStats,#raceHud .tally,#bonuses {transition:opacity .24s ease}
+#race.cinematic :is(.raceStats,.tally,#bonuses) {opacity:0}
+#race.cinematic #callout {top:8%}
+#race.incoming #help {background:#a31737;color:#fff7df;border-color:#ffcca6}
+#race.incoming #callout {text-shadow:0 .07em #de253e,0 .13em #781826,0 .15em .38em #510728b3}
+@media(max-width:700px),(max-height:520px) {
+  #race.cinematic #callout {top:14%}
+  #race.incoming #help {font-size:.86rem}
+}
+@media(prefers-reduced-motion:reduce){
+  #raceHud .raceStats,#raceHud .tally,#bonuses {transition:none}
+}
